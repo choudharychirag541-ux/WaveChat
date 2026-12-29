@@ -1,0 +1,1907 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent;}
+        html,body{width:100%;height:100%;background:#070913;color:#F8FAFC;overflow:hidden;position:fixed;inset:0;-webkit-font-smoothing:antialiased;}
+        .screen{display:none;flex-direction:column;width:100%;height:100%;position:relative;z-index:2;overflow:hidden;will-change:transform,opacity;}
+        .active{display:flex;}
+
+        /* 60 FPS GPU Accelerated Ambient Orbs */
+        .glow{position:fixed;border-radius:50%;filter:blur(85px);z-index:0;pointer-events:none;opacity:0.2;transform:translate3d(0,0,0);}
+        .g1{width:240px;height:240px;top:-50px;left:-50px;background:#00C6FF;}
+        .g2{width:250px;height:250px;bottom:-60px;right:-50px;background:#8B5CF6;}
+
+        /* Clean Material Vector SVG Icons */
+        .svg-ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
+
+        /* Modern Circular Material Icon Button */
+        .mat-circle-btn{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,0.08);background:#161F33;color:#E2E8F0;display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;transition:transform 0.14s cubic-bezier(0.2,0,0,1),background 0.14s;box-shadow:0 2px 8px rgba(0,0,0,0.25);}
+        .mat-circle-btn:active{transform:scale(0.88);background:#24324F;}
+        .mat-circle-btn.danger{color:#FDA4AF;background:rgba(244,63,94,0.14);border-color:rgba(244,63,94,0.28);}
+        .mat-circle-btn.primary{background:linear-gradient(135deg,#00C6FF,#0072FF);color:#FFF;border:none;box-shadow:0 4px 14px rgba(0,114,255,0.4);}
+        .mat-circle-btn.emerald{background:linear-gradient(135deg,#10B981,#059669);color:#FFF;border:none;box-shadow:0 4px 14px rgba(16,185,129,0.38);}
+
+        /* Auth Screen */
+        .auth-scroll{flex:1;overflow-y:auto;display:flex;align-items:center;justify-content:center;padding:18px;-webkit-overflow-scrolling:touch;}
+        .auth-card{width:100%;max-width:380px;background:#111626;border:1px solid rgba(255,255,255,0.12);border-radius:26px;padding:26px 22px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.65);}
+        .logo-box{width:58px;height:58px;margin:0 auto 12px;border-radius:18px;background:linear-gradient(135deg,#00C6FF,#0072FF);display:flex;align-items:center;justify-content:center;color:#FFF;}
+        .h1-grad{font-size:24px;font-weight:800;color:#FFF;}
+        .sub-txt{font-size:12px;color:#94A3B8;margin:4px 0 18px;}
+        .auth-tabs{display:flex;background:#0C101D;border-radius:14px;padding:4px;margin-bottom:16px;border:1px solid #1E293B;}
+        .a-tab{flex:1;padding:10px;font-size:13px;font-weight:700;color:#94A3B8;border-radius:11px;cursor:pointer;}
+        .a-tab.sel{background:linear-gradient(90deg,#00C6FF,#0072FF);color:#FFF;}
+        .inp{width:100%;background:#0C101D;border:1.5px solid #1E293B;color:#FFF;padding:13px 15px;border-radius:14px;font-size:14px;margin-bottom:10px;outline:none;}
+        .inp:focus{border-color:#00C6FF;}
+        .btn-main{width:100%;padding:14px;border:none;border-radius:14px;font-size:14px;font-weight:700;color:#FFF;background:linear-gradient(90deg,#00C6FF,#0072FF);cursor:pointer;margin-top:4px;display:flex;align-items:center;justify-content:center;gap:8px;}
+        .btn-out{width:100%;padding:12px;border:1.5px solid rgba(255,255,255,0.14);border-radius:14px;font-size:13px;font-weight:600;color:#E2E8F0;background:transparent;margin-top:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;}
+        .link-txt{display:inline-block;margin-top:14px;font-size:12.5px;color:#38BDF8;font-weight:600;cursor:pointer;}
+        .banner{background:rgba(244,63,94,0.18);border:1px solid rgba(244,63,94,0.4);color:#FDA4AF;padding:10px 12px;border-radius:12px;font-size:12px;margin-bottom:12px;display:none;text-align:left;line-height:1.4;}
+        .chip{display:inline-block;background:#1E293B;color:#38BDF8;padding:4px 10px;border-radius:14px;font-weight:700;font-size:11px;margin:5px 4px 0 0;cursor:pointer;}
+
+        /* 60 FPS Swipeable Shell */
+        .top-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#0D1220;border-bottom:1px solid rgba(255,255,255,0.08);flex-shrink:0;}
+        .app-title{font-size:20px;font-weight:800;display:flex;align-items:center;gap:8px;}
+        .status-pill{font-size:11px;padding:5px 11px;border-radius:20px;background:rgba(16,185,129,0.15);color:#34D399;font-weight:700;display:flex;align-items:center;gap:6px;}
+        .dot{width:7px;height:7px;border-radius:50%;background:#10B981;}
+
+        .pager-viewport{flex:1;width:100%;overflow:hidden;position:relative;}
+        .pager-track{display:flex;width:400%;height:100%;will-change:transform;transform:translate3d(0,0,0);transition:transform 0.24s cubic-bezier(0.22,1,0.36,1);}
+        .tab-page{width:25%;height:100%;display:flex;flex-direction:column;overflow:hidden;flex-shrink:0;}
+
+        .bottom-nav{display:flex;background:#0B0F1F;border-top:1px solid rgba(255,255,255,0.08);padding:6px 8px;flex-shrink:0;}
+        .nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:7px 0;color:#64748B;cursor:pointer;border-radius:14px;position:relative;gap:3px;}
+        .nav-item.active-nav{color:#00C6FF;background:rgba(0,198,255,0.1);}
+        .nav-lbl{font-size:11px;font-weight:700;}
+        .nav-badge{position:absolute;top:3px;right:24%;background:#EF4444;color:#FFF;font-size:9.5px;font-weight:800;padding:1px 5px;border-radius:10px;display:none;}
+
+       .page-bar{padding:10px 12px;display:flex;gap:8px;align-items:center;flex-shrink:0;width:100%;}
+  .search-wrap{flex:1;min-width:0;display:flex;align-items:center;background:#121829;border:1px solid rgba(255,255,255,0.09);border-radius:22px;padding:0 12px;gap:6px;}
+  .search-box{flex:1;min-width:0;width:100%;background:transparent;border:none;padding:10px 0;color:#FFF;font-size:13px;outline:none;}
+  .fab-btn{padding:10px 13px;border-radius:22px;border:none;color:#FFF;font-weight:700;font-size:12px;background:linear-gradient(135deg,#00C6FF,#0072FF);cursor:pointer;white-space:nowrap;flex-shrink:0;display:flex;align-items:center;gap:5px;box-shadow:0 4px 12px rgba(0,114,255,0.3);}
+
+        .list-scroll{flex:1;overflow-y:auto;padding:4px 12px 16px;-webkit-overflow-scrolling:touch;}
+        .c-card{display:flex;align-items:center;padding:12px;border-radius:18px;margin-bottom:7px;background:#121829;border:1px solid rgba(255,255,255,0.05);cursor:pointer;gap:12px;transition:transform 0.12s;}
+        .c-card:active{transform:scale(0.98);background:#192238;}
+
+        /* Official WaveChat Security Chat Alert Card */
+        .official-sec-card{display:flex;align-items:center;padding:13px;border-radius:18px;margin-bottom:10px;background:linear-gradient(135deg,rgba(16,185,129,0.16),rgba(2,132,199,0.18));border:1.5px solid rgba(16,185,129,0.45);cursor:pointer;gap:12px;box-shadow:0 6px 20px rgba(16,185,129,0.12);}
+        .official-badge{background:#10B981;color:#070913;font-size:10px;font-weight:900;padding:2px 6px;border-radius:8px;margin-left:5px;}
+
+        .av-ring{width:50px;height:50px;border-radius:50%;padding:2.5px;background:linear-gradient(135deg,#00F2FE,#8B5CF6);flex-shrink:0;}
+        .av-ring.status-unseen{background:linear-gradient(135deg,#10B981,#00C6FF,#EC4899);padding:3px;}
+        .av-in{width:100%;height:100%;border-radius:50%;background:#0F172A;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:#FFF;border:2px solid #070913;background-size:cover;background-position:center;}
+        .c-mid{flex:1;min-width:0;}
+        .c-name{font-size:15px;font-weight:700;color:#F8FAFC;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;}
+        .c-prev{font-size:12.5px;color:#94A3B8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+        .c-right{display:flex;flex-direction:column;align-items:flex-end;flex-shrink:0;gap:4px;}
+        .c-time{font-size:11px;color:#38BDF8;font-weight:600;}
+        .unread-badge{background:#00C6FF;color:#070913;font-weight:800;font-size:10px;padding:2px 7px;border-radius:10px;}
+
+        /* Status Viewer */
+        .sec-label{font-size:11.5px;font-weight:800;color:#64748B;padding:10px 6px 6px;letter-spacing:0.6px;text-transform:uppercase;}
+        .status-viewer{position:fixed;inset:0;background:#000;z-index:800;display:none;flex-direction:column;justify-content:space-between;}
+        .st-prog-wrap{display:flex;gap:4px;padding:12px 12px 6px;}
+        .st-prog-bar{flex:1;height:3px;background:rgba(255,255,255,0.25);border-radius:3px;overflow:hidden;}
+        .st-prog-fill{height:100%;width:0%;background:#FFF;transition:width 0.1s linear;}
+        .st-top{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;}
+        .st-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;padding:20px;text-align:center;overflow:hidden;}
+        .st-caption{position:absolute;bottom:20px;left:16px;right:16px;background:rgba(0,0,0,0.65);padding:10px 14px;border-radius:14px;font-size:14px;color:#FFF;}
+        .st-bottom{display:flex;align-items:center;gap:10px;padding:12px 16px;background:rgba(0,0,0,0.8);}
+
+        /* Profile & Two-Step Verification Card */
+        .prof-page-scroll{flex:1;overflow-y:auto;padding:16px 16px 36px;-webkit-overflow-scrolling:touch;}
+        .prof-hero{background:#121829;border:1px solid rgba(255,255,255,0.08);border-radius:24px;padding:20px 18px;text-align:center;margin-bottom:14px;}
+        .dp-edit-wrap{width:88px;height:88px;margin:0 auto 10px;position:relative;cursor:pointer;}
+        .dp-cam-badge{position:absolute;bottom:0;right:0;width:30px;height:30px;border-radius:50%;background:#00C6FF;color:#070913;display:flex;align-items:center;justify-content:center;border:2.5px solid #070913;}
+        .color-row{display:flex;gap:12px;justify-content:center;margin:10px 0;}
+        .c-swatch{width:32px;height:32px;border-radius:50%;cursor:pointer;border:2px solid rgba(255,255,255,0.2);}
+        .security-box{background:linear-gradient(135deg,#111A2E,#0D1322);border:1.5px solid rgba(0,198,255,0.28);border-radius:22px;padding:18px;margin:16px 0;}
+
+        /* Conversation Screen */
+        .conv-bar{display:flex;align-items:center;padding:8px 12px;background:#0D1220;border-bottom:1px solid rgba(255,255,255,0.08);gap:8px;flex-shrink:0;}
+        .conv-info{flex:1;min-width:0;cursor:pointer;}
+        .conv-name{font-weight:700;font-size:15px;color:#FFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+        .conv-status{font-size:11px;color:#34D399;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+        .pin-banner{display:none;align-items:center;justify-content:space-between;padding:7px 12px;background:rgba(2,132,199,0.18);border-bottom:1px solid rgba(56,189,248,0.25);font-size:12px;color:#BAE6FD;flex-shrink:0;}
+        .in-chat-search{display:none;padding:8px 12px;background:#111728;border-bottom:1px solid rgba(255,255,255,0.07);flex-shrink:0;}
+
+        .msg-area{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch;}
+        .b-wrap{display:flex;flex-direction:column;max-width:82%;position:relative;}
+        .b-out{align-self:flex-end;align-items:flex-end;}
+        .b-in{align-self:flex-start;align-items:flex-start;}
+        .bubble{padding:10px 14px;font-size:14px;line-height:1.4;word-wrap:break-word;overflow-wrap:anywhere;cursor:pointer;}
+        .b-out .bubble{background:linear-gradient(135deg,#0066FF,#4F46E5);color:#FFF;border-radius:19px 19px 4px 19px;}
+        .b-in .bubble{background:#182034;color:#F1F5F9;border:1px solid rgba(255,255,255,0.08);border-radius:19px 19px 19px 4px;}
+        .b-sender{font-size:11px;font-weight:700;color:#38BDF8;margin:0 0 2px 6px;}
+        .b-fwd-tag{font-size:10.5px;color:#94A3B8;font-style:italic;margin-bottom:3px;display:flex;align-items:center;gap:4px;}
+        .b-quote{background:rgba(0,0,0,0.25);border-left:3px solid #38BDF8;padding:4px 8px;border-radius:5px;font-size:11px;color:#CBD5E1;margin-bottom:5px;}
+        .b-react{background:#1E293B;border:1px solid rgba(255,255,255,0.15);border-radius:12px;padding:1px 6px;font-size:12px;margin-top:-6px;z-index:3;}
+        .b-meta{display:flex;align-items:center;gap:4px;font-size:10px;color:#94A3B8;margin-top:3px;padding:0 4px;}
+        .tick-seen{color:#00F2FE;font-weight:800;}
+        .chat-photo{max-width:210px;max-height:230px;width:100%;object-fit:cover;border-radius:12px;display:block;}
+        .voice-note-btn{display:flex;align-items:center;gap:9px;background:rgba(0,0,0,0.28);padding:8px 14px;border-radius:20px;color:#38BDF8;font-weight:700;font-size:13px;}
+
+        /* Polls & Cards */
+        .poll-card{min-width:210px;background:rgba(0,0,0,0.22);padding:10px;border-radius:12px;margin-top:2px;}
+        .poll-q{font-weight:800;font-size:13.5px;margin-bottom:8px;color:#FFF;}
+        .poll-opt{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:7px 10px;margin-bottom:6px;font-size:12.5px;cursor:pointer;position:relative;overflow:hidden;}
+        .poll-bar{position:absolute;left:0;top:0;bottom:0;background:rgba(0,242,254,0.25);z-index:0;transition:width 0.3s;}
+        .poll-Row{position:relative;z-index:1;display:flex;justify-content:space-between;font-weight:600;}
+        .loc-card{background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.35);padding:10px;border-radius:12px;color:#A7F3D0;font-size:12.5px;font-weight:600;}
+
+        /* Attachment Sheet */
+        .attach-sheet{display:none;grid-template-columns:repeat(4,1fr);gap:10px;padding:14px;background:#111728;border-top:1px solid rgba(255,255,255,0.08);text-align:center;flex-shrink:0;}
+        .att-item{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:#CBD5E1;font-weight:600;cursor:pointer;}
+        .att-orb{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#FFF;font-size:18px;}
+
+        /* WhatsApp-Style Voice Note Recording & Preview Studio Dock */
+        .reply-bar{display:none;align-items:center;justify-content:space-between;background:#141C2F;padding:6px 14px;border-top:1px solid rgba(255,255,255,0.08);font-size:11.5px;color:#38BDF8;flex-shrink:0;}
+        .emoji-drawer{display:none;gap:12px;padding:8px 14px;background:#111728;border-top:1px solid rgba(255,255,255,0.06);overflow-x:auto;font-size:21px;flex-shrink:0;}
+        .input-bar{width:100%;padding:8px 10px;background:#0A0E1C;display:flex;align-items:center;gap:7px;border-top:1px solid rgba(255,255,255,0.06);flex-shrink:0;}
+        .msg-inp{flex:1;min-width:0;background:#141B2D;border:1px solid rgba(255,255,255,0.12);border-radius:22px;padding:10.5px 15px;color:#FFF;font-size:14px;outline:none;}
+
+        .vn-studio-bar{width:100%;padding:8px 12px;background:#12192E;display:none;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid rgba(0,198,255,0.25);flex-shrink:0;}
+        .vn-rec-dot{width:10px;height:10px;border-radius:50%;background:#EF4444;animation:blink 1s infinite;}
+        @keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+        .vn-wave-pill{flex:1;background:#0B1020;border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;color:#38BDF8;}
+
+        .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.82);display:none;align-items:center;justify-content:center;z-index:99;padding:16px;}
+        .modal-card{width:100%;max-width:355px;background:#121829;border:1px solid rgba(255,255,255,0.12);border-radius:24px;padding:20px;max-height:88vh;overflow-y:auto;}
+        .react-row{display:flex;justify-content:space-around;background:#0C101D;padding:10px;border-radius:16px;margin-bottom:12px;font-size:24px;}
+        .toast-msg{position:fixed;bottom:75px;left:50%;transform:translateX(-50%);background:#1E293B;color:#FFF;padding:9px 18px;border-radius:20px;font-size:12.5px;font-weight:600;z-index:9999;display:none;box-shadow:0 8px 25px rgba(0,0,0,0.5);}
+    </style>
+</head>
+<body>
+
+<div class="glow g1"></div><div class="glow g2"></div>
+<div id="appToast" class="toast-msg"></div>
+<input type="file" id="filePicker" accept="image/*" style="display:none" onchange="onPhotoSelected(event)" />
+<input type="file" id="dpPicker" accept="image/*" style="display:none" onchange="onProfilePicSelected(event)" />
+<input type="file" id="statusImgPicker" accept="image/*" style="display:none" onchange="onStatusPhotoPicked(event)" />
+
+<!-- ================= 1. AUTH & 2-STEP LOCKED RECOVERY SCREEN ================= -->
+<div id="scrAuth" class="screen active">
+    <div class="auth-scroll">
+        <div id="cardAuthMain" class="auth-card">
+            <div class="logo-box">
+                <svg class="svg-ic" style="width:30px;height:30px;" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            </div>
+            <div class="h1-grad">WaveChat</div>
+            <div class="sub-txt">2-Step Biometric Security • Voice Studio • 60FPS</div>
+
+            <div class="auth-tabs">
+                <div id="tabBtnLogin" class="a-tab sel" onclick="switchAuthMode('LOGIN')">Sign In</div>
+                <div id="tabBtnSignup" class="a-tab" onclick="switchAuthMode('SIGNUP')">First-Time Sign Up</div>
+            </div>
+
+            <div id="authErr" class="banner"></div>
+
+            <input id="inUser" class="inp" placeholder="Unique Username (e.g. chirag_1)" />
+            <input id="inPhone" class="inp" type="tel" placeholder="10-Digit Mobile Number (Private)" style="display:none;" />
+            <input id="inPass" class="inp" type="password" placeholder="Password (Min. 6 characters)" />
+
+            <button id="btnAuthSubmit" class="btn-main" onclick="submitAuth()">Sign In to WaveChat</button>
+            <span id="linkForgot" class="link-txt" onclick="openOtpResetBox(true)">🛡️ Forgot Password? 2-Step Recovery</span>
+        </div>
+
+        <!-- Two-Step Verification Protected Account Recovery Card -->
+        <div id="cardOtpReset" class="auth-card" style="display:none;">
+            <div class="logo-box">
+                <svg class="svg-ic" style="width:28px;height:28px;" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div class="h1-grad">Two-Step Recovery</div>
+            <div class="sub-txt">Protected by 6-Digit PIN, Trusted Device ID &amp; Biometrics</div>
+            <div id="otpErr" class="banner"></div>
+
+            <input id="rstUser" class="inp" placeholder="Enter your @username" />
+            <input id="rstPhoneCheck" class="inp" type="tel" placeholder="Enter your private Mobile Number" />
+            <input id="rst2faPin" class="inp" type="password" inputmode="numeric" maxlength="6" placeholder="Enter 6-Digit Two-Step PIN" />
+
+            <button class="btn-main" style="margin-bottom:8px;" onclick="verifyWithPinForRecovery()">🔐 Verify 6-Digit PIN &amp; Get Code</button>
+            <button class="btn-out" style="margin-bottom:12px;border-color:#10B981;color:#34D399;" onclick="verifyWithBiometricForRecovery()">
+                👆 Scan Fingerprint / Face ID (Trusted Phone)
+            </button>
+
+            <div id="otpVerifySection" style="display:none;">
+                <input id="rstOtpInput" class="inp" type="number" placeholder="Enter 6-Digit Recovery Code" />
+                <input id="rstNewPass" class="inp" type="password" placeholder="New Password (Min. 6 characters)" />
+                <button class="btn-main" style="background:linear-gradient(90deg,#10B981,#059669);" onclick="verifyOtpAndReset()">Update Password Now</button>
+            </div>
+
+            <button class="btn-out" onclick="openOtpResetBox(false)">← Back to Sign In</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================= 2. MULTI-PAGE SWIPEABLE SHELL ================= -->
+<div id="scrMainShell" class="screen">
+    <div class="top-header">
+        <div class="app-title">
+            <svg class="svg-ic" style="color:#00C6FF;width:22px;height:22px;" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            <span id="shellTitle">WaveChat</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+            <button class="mat-circle-btn" style="width:36px;height:36px;" onclick="openStarredModal()" title="Starred Messages">
+                <svg class="svg-ic" style="width:18px;height:18px;color:#FBBF24;" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </button>
+            <div class="status-pill"><span class="dot"></span><span id="netStatus">Online</span></div>
+        </div>
+    </div>
+
+    <div id="pagerViewport" class="pager-viewport">
+        <div id="pagerTrack" class="pager-track">
+
+            <!-- PAGE 0: DIRECT CHATS -->
+            <div class="tab-page">
+                <div class="page-bar">
+                    <div class="search-wrap">
+                        <svg class="svg-ic" style="width:18px;height:18px;color:#64748B;" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <input id="searchDm" class="search-box" placeholder="Search direct friends..." oninput="renderAllLists()" />
+                    </div>
+                    <button class="fab-btn" onclick="openNewChatModal(false)">
+                        <svg class="svg-ic" style="width:16px;height:16px;" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        <span>New Chat</span>
+                    </button>
+                </div>
+                <div id="listDmBox" class="list-scroll"></div>
+            </div>
+
+            <!-- PAGE 1: GROUPS -->
+            <div class="tab-page">
+                <div class="page-bar">
+                    <div class="search-wrap">
+                        <svg class="svg-ic" style="width:18px;height:18px;color:#64748B;" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <input id="searchGrp" class="search-box" placeholder="Search squad groups..." oninput="renderAllLists()" />
+                    </div>
+                    <button class="fab-btn" style="background:linear-gradient(135deg,#8B5CF6,#EC4899);" onclick="openNewChatModal(true)">
+                        <svg class="svg-ic" style="width:16px;height:16px;" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        <span>Group</span>
+                    </button>
+                </div>
+                <div id="listGrpBox" class="list-scroll"></div>
+            </div>
+
+            <!-- PAGE 2: 24-HOUR STATUS -->
+            <div class="tab-page">
+                <div class="page-bar">
+                    <button class="fab-btn" style="flex:1;justify-content:center;background:linear-gradient(135deg,#10B981,#059669);" onclick="openTextStatusCreator()">
+                        ✏️ Text Status
+                    </button>
+                    <button class="fab-btn" style="flex:1;justify-content:center;background:linear-gradient(135deg,#F59E0B,#D97706);" onclick="triggerStatusPhoto()">
+                        📸 Photo Status
+                    </button>
+                </div>
+                <div id="listStatusBox" class="list-scroll"></div>
+            </div>
+
+            <!-- PAGE 3: PROFILE & TWO-STEP VERIFICATION -->
+            <div class="tab-page">
+                <div class="prof-page-scroll">
+                    <div class="prof-hero">
+                        <div class="dp-edit-wrap" onclick="triggerProfilePicPicker()">
+                            <div class="av-ring" style="width:88px;height:88px;"><div id="profAvBig" class="av-in" style="font-size:32px;">U</div></div>
+                            <div class="dp-cam-badge">
+                                <svg class="svg-ic" style="width:15px;height:15px;" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                            </div>
+                        </div>
+                        <h3 id="profHandleLbl" style="font-size:19px;color:#38BDF8;">@username</h3>
+                        <div style="font-size:11.5px;color:#10B981;margin-top:4px;">🔒 Your phone number is 100% hidden from others</div>
+                    </div>
+
+                    <!-- TWO-STEP VERIFICATION SECURITY SUITE -->
+                    <div id="twoStepSetupBox" class="security-box">
+                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                            <span style="font-size:15px;font-weight:800;color:#FFF;">🛡️ Two-Step Verification</span>
+                            <span id="twoStepStatusBadge" style="font-size:11px;font-weight:800;padding:3px 9px;border-radius:12px;background:rgba(244,63,94,0.2);color:#FDA4AF;">OFF</span>
+                        </div>
+                        <p style="font-size:12px;color:#94A3B8;margin-bottom:12px;line-height:1.4;">
+                            Lock your account recovery with a <b>6-Digit Numeric PIN</b>, your phone's <b>Fingerprint / Face ID</b>, and Hardware Device ID.
+                        </p>
+                        <input id="inpTwoStepPin" class="inp" type="password" inputmode="numeric" maxlength="6" placeholder="Set 6-Digit Numeric PIN (e.g. 582910)" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,6)" />
+                        <div id="lblBioDeviceStatus" style="font-size:11.5px;color:#38BDF8;margin-bottom:10px;">📱 Trusted Hardware ID: Not Linked</div>
+                        <div style="display:flex;gap:8px;">
+                            <button class="btn-out" style="margin:0;flex:1;border-color:#10B981;color:#34D399;" onclick="linkBiometricAndDevice()">👆 Link Biometric</button>
+                            <button class="btn-main" style="margin:0;flex:1;" onclick="saveTwoStepVerification()">Enable 2-Step</button>
+                        </div>
+                    </div>
+
+                    <div style="font-size:12px;color:#94A3B8;margin:6px 0 5px 4px;">Your Display Name</div>
+                    <input id="profNameInp" class="inp" placeholder="e.g. Chirag Choudhary" />
+
+                    <div style="font-size:12px;color:#94A3B8;margin:4px 0 5px 4px;">Bio / Status Line</div>
+                    <input id="profBioInp" class="inp" placeholder="Hey there! I am using WaveChat" />
+
+                    <div style="font-size:12px;color:#94A3B8;margin:4px 0 5px 4px;">Private Recovery Mobile Number (Hidden from all users)</div>
+                    <input id="profPhoneInp" class="inp" type="tel" placeholder="10-Digit Mobile Number" />
+
+                    <div class="color-row">
+                        <div class="c-swatch" style="background:#0F172A;" onclick="selectThemeColor('#0F172A')"></div>
+                        <div class="c-swatch" style="background:#0284C7;" onclick="selectThemeColor('#0284C7')"></div>
+                        <div class="c-swatch" style="background:#7C3AED;" onclick="selectThemeColor('#7C3AED')"></div>
+                        <div class="c-swatch" style="background:#DB2777;" onclick="selectThemeColor('#DB2777')"></div>
+                        <div class="c-swatch" style="background:#059669;" onclick="selectThemeColor('#059669')"></div>
+                    </div>
+
+                    <button class="btn-main" style="margin-top:10px;" onclick="saveProfilePage()">Save Profile Changes</button>
+                    <button class="btn-out" style="margin-top:12px;border-color:rgba(244,63,94,0.4);color:#FDA4AF;" onclick="confirmLogout()">Log Out of Account</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- 4-Tab Bottom Navigation Bar -->
+    <div class="bottom-nav">
+        <div id="nav0" class="nav-item active-nav" onclick="goToPage(0)">
+            <svg class="svg-ic" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span class="nav-lbl">Chats</span>
+            <span id="badgeChats" class="nav-badge">0</span>
+        </div>
+        <div id="nav1" class="nav-item" onclick="goToPage(1)">
+            <svg class="svg-ic" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            <span class="nav-lbl">Groups</span>
+            <span id="badgeGroups" class="nav-badge">0</span>
+        </div>
+        <div id="nav2" class="nav-item" onclick="goToPage(2)">
+            <svg class="svg-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></svg>
+            <span class="nav-lbl">Status</span>
+            <span id="badgeStatus" class="nav-badge">●</span>
+        </div>
+        <div id="nav3" class="nav-item" onclick="goToPage(3)">
+            <svg class="svg-ic" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span class="nav-lbl">Profile</span>
+        </div>
+    </div>
+</div>
+
+<!-- ================= 3. CONVERSATION SCREEN (MODERN CIRCULAR BUTTONS & VOICE STUDIO) ================= -->
+<div id="scrConv" class="screen">
+    <div class="conv-bar">
+        <!-- Circular Material Back Button -->
+        <button class="mat-circle-btn" onclick="leaveRoom()">
+            <svg class="svg-ic" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        </button>
+        <div class="av-ring" style="width:40px;height:40px;" onclick="openFriendProfile()"><div id="roomAv" class="av-in" style="font-size:15px;">C</div></div>
+        <div class="conv-info" onclick="openFriendProfile()">
+            <div id="roomName" class="conv-name">@friend</div>
+            <div id="roomSub" class="conv-status">Online • Tap for profile</div>
+        </div>
+        <!-- Circular Wallpaper Button -->
+        <button class="mat-circle-btn" onclick="cycleChatWallpaper()" title="Wallpaper">
+            <svg class="svg-ic" style="width:18px;height:18px;" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+        </button>
+        <!-- Circular Search Button -->
+        <button class="mat-circle-btn" onclick="toggleInChatSearch()" title="Search Chat">
+            <svg class="svg-ic" style="width:18px;height:18px;" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
+        <!-- Circular Delete/Trash Button -->
+        <button class="mat-circle-btn danger" onclick="confirmClearChat()" title="Clear Chat">
+            <svg class="svg-ic" style="width:18px;height:18px;" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+        </button>
+    </div>
+
+    <div id="pinBanner" class="pin-banner">
+        <span id="pinTxt">Pinned: ...</span>
+        <span onclick="unpinMessage()" style="cursor:pointer;font-weight:800;">✕</span>
+    </div>
+
+    <div id="inChatSearchBar" class="in-chat-search">
+        <div class="search-wrap">
+            <svg class="svg-ic" style="width:17px;height:17px;color:#64748B;" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="inMsgFilter" class="search-box" placeholder="Search messages in this chat..." oninput="renderRoomMessages()" />
+        </div>
+    </div>
+
+    <div id="msgStream" class="msg-area"></div>
+
+    <div id="attachSheet" class="attach-sheet">
+        <div class="att-item" onclick="toggleAttachSheet();openGallery()">
+            <div class="att-orb" style="background:#EC4899;">🖼️</div><span>Photo</span>
+        </div>
+        <div class="att-item" onclick="toggleAttachSheet();openPollModal()">
+            <div class="att-orb" style="background:#8B5CF6;">📊</div><span>Poll</span>
+        </div>
+        <div class="att-item" onclick="toggleAttachSheet();sendLiveLocationCard()">
+            <div class="att-orb" style="background:#10B981;">📍</div><span>Location</span>
+        </div>
+        <div class="att-item" onclick="toggleAttachSheet();openShareContactModal()">
+            <div class="att-orb" style="background:#0284C7;">👤</div><span>Share ID</span>
+        </div>
+    </div>
+
+    <div id="replyBar" class="reply-bar">
+        <span id="replyTxt">Replying...</span>
+        <span onclick="cancelReply()" style="cursor:pointer;font-weight:800;">✕</span>
+    </div>
+
+    <div id="emoBar" class="emoji-drawer">
+        <span onclick="insEmo('😂')">😂</span><span onclick="insEmo('🔥')">🔥</span><span onclick="insEmo('❤️')">❤️</span>
+        <span onclick="insEmo('😍')">😍</span><span onclick="insEmo('😎')">😎</span><span onclick="insEmo('🙌')">🙌</span>
+        <span onclick="insEmo('👍')">👍</span><span onclick="insEmo('🎉')">🎉</span><span onclick="insEmo('💯')">💯</span>
+    </div>
+
+    <!-- A. NORMAL TEXT INPUT DOCK (Dynamic Mic <-> Send Button) -->
+    <div id="normalInputDock" class="input-bar">
+        <button class="mat-circle-btn" onclick="toggleEmo()">
+            <svg class="svg-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+        </button>
+        <button class="mat-circle-btn" onclick="toggleAttachSheet()">
+            <svg class="svg-ic" viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+        </button>
+        <input id="inMsg" class="msg-inp" placeholder="Message..." oninput="onChatInputChanged()" onkeydown="if(event.key==='Enter')sendMsg()" />
+
+        <!-- Shows Mic Button when input is empty -->
+        <button id="btnDynamicMic" class="mat-circle-btn emerald" onclick="startVoiceNoteStudio()">
+            <svg class="svg-ic" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        </button>
+        <!-- Automatically switches to Send Button when user types -->
+        <button id="btnDynamicSend" class="mat-circle-btn primary" style="display:none;" onclick="sendMsg()">
+            <svg class="svg-ic" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+    </div>
+
+    <!-- B. WHATSAPP-STYLE VOICE NOTE RECORDING & PREVIEW DOCK -->
+    <div id="vnStudioDock" class="vn-studio-bar">
+        <!-- Trash / Delete Recording Button -->
+        <button class="mat-circle-btn danger" onclick="discardVoiceNoteStudio()" title="Discard & Delete">
+            <svg class="svg-ic" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        </button>
+
+        <!-- Center Status / Listen Preview Pill -->
+        <div class="vn-wave-pill">
+            <div style="display:flex;align-items:center;gap:8px;">
+                <span id="vnRecIndicator" class="vn-rec-dot"></span>
+                <span id="vnStatusText">Recording...</span>
+            </div>
+            <span id="vnTimerText" style="color:#FFF;font-family:monospace;">0:00</span>
+        </div>
+
+        <!-- Stop Recording Button (During Recording) -->
+        <button id="btnVnStopRec" class="mat-circle-btn danger" onclick="stopAndPreviewVoiceNote()" title="Stop & Listen">
+            <svg class="svg-ic" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
+        </button>
+
+        <!-- Play Preview Button (Shown After Stopping) -->
+        <button id="btnVnPlayPreview" class="mat-circle-btn" style="display:none;color:#38BDF8;" onclick="playPreviewVoiceNote()" title="Listen Preview">
+            <svg class="svg-ic" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3" fill="currentColor"/></svg>
+        </button>
+
+        <!-- Re-Record Mic Button (Shown After Stopping) -->
+        <button id="btnVnReRecord" class="mat-circle-btn" style="display:none;color:#FBBF24;" onclick="startVoiceNoteStudio()" title="Re-Record">
+            <svg class="svg-ic" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+        </button>
+
+        <!-- Send Voice Note Button -->
+        <button class="mat-circle-btn emerald" onclick="sendVoiceNoteFromStudio()" title="Send Voice Note">
+            <svg class="svg-ic" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+    </div>
+</div>
+
+<!-- ================= 4. FULL-SCREEN STATUS VIEWER ================= -->
+<div id="statusViewer" class="status-viewer">
+    <div>
+        <div id="stProgContainer" class="st-prog-wrap"></div>
+        <div class="st-top">
+            <div style="display:flex;align-items:center;gap:10px;">
+                <div class="av-ring" style="width:40px;height:40px;"><div id="stViewAv" class="av-in" style="font-size:16px;">U</div></div>
+                <div>
+                    <div id="stViewUser" style="font-weight:800;font-size:15px;">@user</div>
+                    <div id="stViewTime" style="font-size:11px;color:#CBD5E1;">Just now</div>
+                </div>
+            </div>
+            <div style="display:flex;gap:8px;">
+                <button id="btnDeleteMyStatus" class="mat-circle-btn danger" style="display:none;" onclick="deleteCurrentStatusSlide()">
+                    <svg class="svg-ic" style="width:18px;height:18px;" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+                </button>
+                <button class="mat-circle-btn" onclick="closeStatusViewer()">✕</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="stBodyBox" class="st-body" onclick="nextStatusSlide()"></div>
+
+    <div class="st-bottom">
+        <div id="stOwnerViews" style="font-size:13px;color:#38BDF8;font-weight:700;display:none;">👁️ Seen by 0</div>
+        <div id="stReplyDock" style="display:flex;flex:1;gap:8px;align-items:center;">
+            <input id="stReplyInp" class="msg-inp" placeholder="Reply to status..." />
+            <button class="mat-circle-btn danger" onclick="likeCurrentStatus()">❤️</button>
+            <button class="mat-circle-btn primary" onclick="replyToCurrentStatus()">
+                <svg class="svg-ic" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ================= MODALS ================= -->
+<div id="textStatusModal" class="overlay">
+    <div class="modal-card" style="text-align:center;">
+        <h3 style="font-size:17px;margin-bottom:10px;">Create Text Status</h3>
+        <textarea id="stTextInp" class="inp" style="height:110px;text-align:center;font-size:18px;font-weight:700;padding-top:30px;background:linear-gradient(135deg,#00C6FF,#0072FF);" placeholder="Type your status..."></textarea>
+        <div class="color-row">
+            <div class="c-swatch" style="background:linear-gradient(135deg,#00C6FF,#0072FF);" onclick="setStBg('linear-gradient(135deg,#00C6FF,#0072FF)')"></div>
+            <div class="c-swatch" style="background:linear-gradient(135deg,#EC4899,#8B5CF6);" onclick="setStBg('linear-gradient(135deg,#EC4899,#8B5CF6)')"></div>
+            <div class="c-swatch" style="background:linear-gradient(135deg,#10B981,#059669);" onclick="setStBg('linear-gradient(135deg,#10B981,#059669)')"></div>
+            <div class="c-swatch" style="background:linear-gradient(135deg,#F59E0B,#EF4444);" onclick="setStBg('linear-gradient(135deg,#F59E0B,#EF4444)')"></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+            <button class="btn-out" style="margin:0;" onclick="closeAllModals()">Cancel</button>
+            <button class="btn-main" style="margin:0;" onclick="publishTextStatus()">Post Status 🚀</button>
+        </div>
+    </div>
+</div>
+
+<div id="photoStatusModal" class="overlay">
+    <div class="modal-card" style="text-align:center;">
+        <h3 style="font-size:17px;margin-bottom:10px;">Post Photo Status</h3>
+        <img id="stPhotoPreview" style="max-height:190px;max-width:100%;border-radius:14px;margin-bottom:10px;" src="" />
+        <input id="stCaptionInp" class="inp" placeholder="Add a caption..." />
+        <div style="display:flex;gap:8px;">
+            <button class="btn-out" style="margin:0;" onclick="closeAllModals()">Cancel</button>
+            <button class="btn-main" style="margin:0;" onclick="publishPhotoStatus()">Post Story 📸</button>
+        </div>
+    </div>
+</div>
+
+<div id="pollModal" class="overlay">
+    <div class="modal-card">
+        <h3 style="font-size:17px;margin-bottom:10px;">📊 Create Poll</h3>
+        <input id="pollQuestion" class="inp" placeholder="Ask a question..." />
+        <input id="pollOpt1" class="inp" placeholder="Option 1" />
+        <input id="pollOpt2" class="inp" placeholder="Option 2" />
+        <input id="pollOpt3" class="inp" placeholder="Option 3 (Optional)" />
+        <div style="display:flex;gap:8px;">
+            <button class="btn-out" style="margin:0;" onclick="closeAllModals()">Cancel</button>
+            <button class="btn-main" style="margin:0;" onclick="sendPollMessage()">Send Poll</button>
+        </div>
+    </div>
+</div>
+
+<div id="shareContactModal" class="overlay">
+    <div class="modal-card">
+        <h3 style="font-size:17px;margin-bottom:10px;">👤 Share Contact Card</h3>
+        <input id="shareContactInp" class="inp" placeholder="Enter @username to share" />
+        <div style="display:flex;gap:8px;">
+            <button class="btn-out" style="margin:0;" onclick="closeAllModals()">Cancel</button>
+            <button class="btn-main" style="margin:0;" onclick="sendSharedContact()">Share Card</button>
+        </div>
+    </div>
+</div>
+
+<!-- OWNERSHIP-CHECKED MESSAGE ACTIONS MODAL -->
+<div id="msgActionModal" class="overlay">
+    <div class="modal-card">
+        <div class="react-row">
+            <span onclick="actReactMsg('❤️')">❤️</span><span onclick="actReactMsg('😂')">😂</span>
+            <span onclick="actReactMsg('🔥')">🔥</span><span onclick="actReactMsg('👍')">👍</span><span onclick="actReactMsg('🎉')">🎉</span>
+        </div>
+        <button class="btn-out" style="margin-top:0;" onclick="actReplyMsg()">↩️ Reply to Message</button>
+        <button id="btnEditMsg" class="btn-out" onclick="openEditMsgModal()">✏️ Edit Message</button>
+        <button class="btn-out" onclick="openForwardModal()">↪️ Forward Message</button>
+        <button class="btn-out" onclick="actStarMsg()">⭐ Star Message</button>
+        <button class="btn-out" onclick="actPinMsg()">📌 Pin to Top</button>
+        <button class="btn-out" onclick="actCopyMsg()">📋 Copy Text</button>
+        <!-- Delete for Everyone: ONLY visible if I sent the message! -->
+        <button id="btnDelEveryone" class="btn-out" style="color:#FDA4AF;border-color:rgba(244,63,94,0.35);" onclick="actDeleteForEveryone()">🗑️ Delete for Everyone</button>
+        <!-- Delete for Me: Always visible for both own and received messages -->
+        <button class="btn-out" style="color:#FBBF24;border-color:rgba(251,191,36,0.3);" onclick="actDeleteForMe()">🗑️ Delete for Me</button>
+        <button class="btn-main" style="margin-top:10px;" onclick="closeAllModals()">Cancel</button>
+    </div>
+</div>
+
+<div id="editMsgModal" class="overlay">
+    <div class="modal-card">
+        <h3 style="font-size:17px;margin-bottom:10px;">✏️ Edit Message</h3>
+        <input id="editMsgInp" class="inp" />
+        <div style="display:flex;gap:8px;">
+            <button class="btn-out" style="margin:0;" onclick="closeAllModals()">Cancel</button>
+            <button class="btn-main" style="margin:0;" onclick="saveEditedMessage()">Save Edit</button>
+        </div>
+    </div>
+</div>
+
+<div id="forwardModal" class="overlay">
+    <div class="modal-card">
+        <h3 style="font-size:17px;margin-bottom:10px;">↪️ Forward To...</h3>
+        <div id="forwardListBox" style="max-height:240px;overflow-y:auto;"></div>
+        <button class="btn-out" style="margin-top:10px;" onclick="closeAllModals()">Cancel</button>
+    </div>
+</div>
+
+<div id="starredModal" class="overlay">
+    <div class="modal-card">
+        <h3 style="font-size:17px;margin-bottom:10px;">⭐ Starred Messages</h3>
+        <div id="starredListBox" style="max-height:280px;overflow-y:auto;font-size:13px;"></div>
+        <button class="btn-main" style="margin-top:12px;" onclick="closeAllModals()">Close</button>
+    </div>
+</div>
+
+<!-- PRIVACY-PROTECTED FRIEND PROFILE MODAL (Phone Number Completely Hidden!) -->
+<div id="friendProfModal" class="overlay">
+    <div class="modal-card" style="text-align:center;">
+        <div class="av-ring" style="width:74px;height:74px;margin:0 auto 10px;"><div id="fpAv" class="av-in" style="font-size:26px;">F</div></div>
+        <h3 id="fpName" style="font-size:19px;">Friend</h3>
+        <div id="fpHandle" style="font-size:13px;color:#38BDF8;margin-top:2px;">@handle</div>
+        <div style="font-size:11.5px;color:#10B981;margin-top:5px;">🔒 Phone Number: Private &amp; Hidden</div>
+        <div id="fpBio" style="background:#0C101D;padding:12px;border-radius:14px;font-size:13px;color:#CBD5E1;margin:14px 0;">WaveChat User</div>
+        <button class="btn-main" onclick="closeAllModals()">Close Profile</button>
+    </div>
+</div>
+
+<div id="newChatModal" class="overlay">
+    <div class="modal-card">
+        <h3 id="ncTitle" style="font-size:17px;margin-bottom:6px;">Find &amp; Message User</h3>
+        <p id="ncDesc" style="font-size:12px;color:#94A3B8;margin-bottom:12px;">Enter exact @username</p>
+        <div id="ncErrBanner" class="banner"></div>
+        <input id="ncInput" class="inp" placeholder="e.g. chintu" />
+        <div style="display:flex;gap:8px;">
+            <button class="btn-out" style="margin:0;" onclick="closeAllModals()">Cancel</button>
+            <button class="btn-main" style="margin:0;" onclick="confirmNewChat()">Verify &amp; Open</button>
+        </div>
+    </div>
+</div>
+
+<div id="confirmModal" class="overlay">
+    <div class="modal-card" style="text-align:center;">
+        <h3 id="cfTitle" style="font-size:18px;margin-bottom:8px;">Confirm</h3>
+        <p id="cfDesc" style="font-size:13px;color:#94A3B8;margin-bottom:18px;">Are you sure?</p>
+        <div style="display:flex;gap:8px;">
+            <button class="btn-out" style="margin:0;" onclick="closeAllModals()">Cancel</button>
+            <button id="cfBtnYes" class="btn-main" style="margin:0;background:#EF4444;">Confirm</button>
+        </div>
+    </div>
+</div>
+
+<div id="lightbox" class="overlay" style="background:rgba(0,0,0,0.95);flex-direction:column;padding:0;">
+    <div style="width:100%;display:flex;justify-content:space-between;padding:14px 18px;">
+        <span style="font-weight:700;font-size:14px;">Photo Preview</span>
+        <button class="fab-btn" style="background:#EF4444;" onclick="closeAllModals()">Close</button>
+    </div>
+    <div style="flex:1;display:flex;align-items:center;justify-content:center;overflow:auto;width:100%;" onclick="toggleZoom(event)">
+        <img id="lbImg" style="max-width:95%;max-height:90%;border-radius:10px;transition:0.2s;" src="" />
+    </div>
+</div>
+
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js" async onload="if(myUser)connectCloudBroker()"></script>
+<script>
+    const memStore = {};
+    function sGet(k, defVal) {
+      try { let v = localStorage.getItem(k); return (v !== null && v !== undefined) ? v : defVal; }
+      catch(e) { return memStore[k] || defVal; }
+    }
+    function sSet(k, val) { try { localStorage.setItem(k, val); } catch(e) { memStore[k] = val; } }
+    function sRem(k) { try { localStorage.removeItem(k); } catch(e) { delete memStore[k]; } }
+
+    // Simple Hash for Phone & 2FA PIN so plain numbers are never exposed on network
+    function quickHash(str) {
+      let s = String(str || '').trim();
+      let h = 2166136261;
+      for(let i=0; i<s.length; i++){
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return 'h_' + (h >>> 0).toString(16);
+    }
+
+    function getMyHardwareId() {
+      if(window.AndroidNative && window.AndroidNative.getHardwareDeviceId){
+        return window.AndroidNative.getHardwareDeviceId();
+      }
+      return 'WEB_FALLBACK_DEVICE';
+    }
+
+    let client = null;
+    let authMode = 'LOGIN';
+    let currentPageIdx = 0; // 0=Chats, 1=Groups, 2=Status, 3=Profile
+    let myUser = sGet('wc3_user', '');
+    let usersDB = JSON.parse(sGet('wc3_users_db', '{"admin":"123456"}'));
+    let phonesDB = JSON.parse(sGet('wc3_phones_db', '{}')); // Stores local or hashed phone
+    let twoStepDB = JSON.parse(sGet('wc3_twostep_db', '{}')); // user -> {enabled, pinHash, deviceId, bioEnabled}
+    let lockoutDB = JSON.parse(sGet('wc3_lockout_db', '{}')); // user -> {fails, lockUntil}
+    let profilesDB = JSON.parse(sGet('wc3_profiles_db', '{}'));
+    let statusesDB = JSON.parse(sGet('wc3_statuses_db', '{}'));
+    let contacts = [];
+    let curRoom = '', curIsGrp = false, modalGrp = false;
+    let replyQuote = '', selectedMsgId = null, selectedMsgText = '', selectedMsgObj = null;
+    let generatedOtp = '', resetTargetUser = '';
+    let typingTimer = null, lastTypingSent = 0, zoomed = false;
+    let selectedAvatarColor = '#0F172A', myProfilePicData = '';
+
+    // WhatsApp-Style Voice Note Studio State
+    let vnRecording = false, vnSeconds = 0, vnTimerInt = null, vnRecordedB64 = '';
+
+    let selectedStatusBg = 'linear-gradient(135deg,#00C6FF,#0072FF)';
+    let pendingStatusImg = '';
+    let viewingStatusUser = '', viewingSlideIdx = 0, statusSlideTimer = null;
+
+    const wallpapers = ['#070913', 'linear-gradient(180deg,#091526,#050811)', 'linear-gradient(180deg,#1A1025,#090712)', 'linear-gradient(180deg,#08201E,#050C0E)'];
+    let curWallIdx = 0;
+
+    function toast(txt){
+      let t = document.getElementById('appToast');
+      t.innerText = txt; t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 2400);
+    }
+    function triggerNativeNotification(title, body){
+      if(window.AndroidNative && window.AndroidNative.showNotification) window.AndroidNative.showNotification(title, body);
+    }
+    function playNativeAudioB64(b64){
+      if(window.AndroidNative && window.AndroidNative.playBase64Audio) window.AndroidNative.playBase64Audio(b64);
+    }
+    function showScr(id){
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+    function closeAllModals(){
+      document.querySelectorAll('.overlay').forEach(o => o.style.display = 'none');
+    }
+
+    /* ==================== 60 FPS SWIPE SLIDER ==================== */
+    let touchStartX = 0, touchStartY = 0;
+    const vp = document.getElementById('pagerViewport');
+    vp.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; touchStartY = e.changedTouches[0].screenY; }, {passive:true});
+    vp.addEventListener('touchend', e => {
+      let dx = e.changedTouches[0].screenX - touchStartX;
+      let dy = e.changedTouches[0].screenY - touchStartY;
+      if(Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.35){
+        if(dx < 0 && currentPageIdx < 3) goToPage(currentPageIdx + 1);
+        else if(dx > 0 && currentPageIdx > 0) goToPage(currentPageIdx - 1);
+      }
+    }, {passive:true});
+
+    function goToPage(idx){
+      currentPageIdx = idx;
+      document.getElementById('pagerTrack').style.transform = 'translate3d(-' + (idx * 25) + '%, 0, 0)';
+      for(let i=0; i<4; i++) document.getElementById('nav'+i).className = (i === idx) ? 'nav-item active-nav' : 'nav-item';
+      document.getElementById('shellTitle').innerText = ['WaveChat', 'Squad Groups', '24h Status', 'My Profile'][idx];
+      if(idx === 2){
+        document.getElementById('badgeStatus').style.display = 'none';
+        renderStatusTab();
+      }
+      if(idx === 3) loadProfilePageData();
+    }
+
+    /* ==================== 1 & 2. AUTH, PRIVACY & TWO-STEP VERIFICATION + 24H LOCKOUT ==================== */
+    function switchAuthMode(mode){
+      authMode = mode;
+      document.getElementById('authErr').style.display = 'none';
+      document.getElementById('tabBtnLogin').className = (mode === 'LOGIN') ? 'a-tab sel' : 'a-tab';
+      document.getElementById('tabBtnSignup').className = (mode === 'SIGNUP') ? 'a-tab sel' : 'a-tab';
+      document.getElementById('inPhone').style.display = (mode === 'SIGNUP') ? 'block' : 'none';
+      document.getElementById('btnAuthSubmit').innerText = (mode === 'SIGNUP') ? 'Create Unique Account' : 'Sign In to WaveChat';
+      document.getElementById('linkForgot').style.display = (mode === 'LOGIN') ? 'inline-block' : 'none';
+    }
+    function showBanner(id, html){ let b = document.getElementById(id); b.innerHTML = html; b.style.display = 'block'; }
+    function fillSug(val){ document.getElementById('inUser').value = val; }
+
+    function submitAuth(){
+      let u = document.getElementById('inUser').value.trim().toLowerCase().replace('@','').replace(/[^a-z0-9_]/g, '');
+      let p = document.getElementById('inPass').value.trim();
+      let ph = document.getElementById('inPhone').value.trim();
+      if(!u || !p){ showBanner('authErr', 'Please enter Username and Password!'); return; }
+      if(p.length < 6){ showBanner('authErr', 'Password must be at least 6 characters long!'); return; }
+
+      if(authMode === 'SIGNUP'){
+        if(!ph || ph.length < 10){ showBanner('authErr', 'Enter a valid 10-digit Mobile Number!'); return; }
+        if(usersDB[u]){
+          let s1 = u + '_' + Math.floor(10 + Math.random()*89);
+          showBanner('authErr', '<b>@' + u + '</b> is taken! Tap to use: <span class="chip" onclick="fillSug(\'' + s1 + '\')">@' + s1 + '</span>');
+          return;
+        }
+        usersDB[u] = p;
+        phonesDB[u] = quickHash(ph.slice(-10));
+        sSet('wc3_my_raw_phone_' + u, ph);
+        sSet('wc3_users_db', JSON.stringify(usersDB));
+        sSet('wc3_phones_db', JSON.stringify(phonesDB));
+        startSession(u);
+        setTimeout(() => {
+          if(client && client.connected){
+            client.publish('wc3/registry/' + u, JSON.stringify({user:u, pass:p, phoneHash:phonesDB[u]}), {qos:1, retain:true});
+          }
+        }, 1500);
+      } else {
+        if(!usersDB[u]){ showBanner('authErr', 'Account <b>@' + u + '</b> does not exist! Tap First-Time Sign Up above.'); return; }
+        if(usersDB[u] !== p){ showBanner('authErr', 'Incorrect Password!'); return; }
+        startSession(u);
+      }
+    }
+
+    function openOtpResetBox(show){
+      document.getElementById('cardAuthMain').style.display = show ? 'none' : 'block';
+      document.getElementById('cardOtpReset').style.display = show ? 'block' : 'none';
+      document.getElementById('otpVerifySection').style.display = 'none';
+      document.getElementById('otpErr').style.display = 'none';
+    }
+
+    // Brute-Force 5-Attempt Check (24-Hour Lockout)
+    function isRecoveryLockedOut(u){
+      let rec = lockoutDB[u];
+      if(!rec) return false;
+      if(rec.lockUntil && Date.now() < rec.lockUntil){
+        let hrsLeft = Math.ceil((rec.lockUntil - Date.now()) / 3600000);
+        showBanner('otpErr', '🚫 <b>Account Recovery Locked for 24 Hours!</b><br>Too many failed 6-digit PIN attempts on @' + u + '. Try again in ~' + hrsLeft + ' hours.');
+        return true;
+      }
+      if(rec.lockUntil && Date.now() >= rec.lockUntil){
+        lockoutDB[u] = {fails:0, lockUntil:0};
+        sSet('wc3_lockout_db', JSON.stringify(lockoutDB));
+      }
+      return false;
+    }
+
+    function recordFailedPinAttempt(u){
+      if(!lockoutDB[u]) lockoutDB[u] = {fails:0, lockUntil:0};
+      lockoutDB[u].fails = (lockoutDB[u].fails || 0) + 1;
+      let rem = 5 - lockoutDB[u].fails;
+      if(lockoutDB[u].fails >= 5){
+        lockoutDB[u].lockUntil = Date.now() + (24 * 60 * 60 * 1000); // 24 Hours Lock
+        sSet('wc3_lockout_db', JSON.stringify(lockoutDB));
+        showBanner('otpErr', '🚫 <b>5 Failed Attempts!</b> Account recovery for @' + u + ' is now locked for <b>24 hours</b>.');
+      } else {
+        sSet('wc3_lockout_db', JSON.stringify(lockoutDB));
+        showBanner('otpErr', '❌ Incorrect 6-Digit Two-Step PIN! (<b>' + rem + ' attempts remaining</b> before 24-hour lockout)');
+      }
+    }
+
+    function validateUserAndPhoneInput(){
+      let u = document.getElementById('rstUser').value.trim().toLowerCase().replace('@','');
+      let enteredPh = document.getElementById('rstPhoneCheck').value.trim();
+      if(!u || !usersDB[u]){ showBanner('otpErr', 'Account <b>@' + u + '</b> does not exist!'); return null; }
+      if(isRecoveryLockedOut(u)) return null;
+      if(!enteredPh || enteredPh.length < 10){ showBanner('otpErr', 'Enter your 10-digit registered Mobile Number!'); return null; }
+
+      let storedPh = phonesDB[u] || '';
+      let enteredHash = quickHash(enteredPh.slice(-10));
+      if(storedPh && storedPh !== enteredHash && storedPh.slice(-10) !== enteredPh.slice(-10)){
+        showBanner('otpErr', '❌ Mobile Number does not match the private number registered with @' + u + '!');
+        return null;
+      }
+      return u;
+    }
+
+    // Method A: Verify 6-Digit Two-Step PIN
+    function verifyWithPinForRecovery(){
+      let u = validateUserAndPhoneInput();
+      if(!u) return;
+
+      let tfa = twoStepDB[u];
+      if(!tfa || !tfa.enabled){
+        showBanner('otpErr', '⚠️ Two-Step Verification is not enabled on @' + u + ', or use your trusted device biometric.');
+        return;
+      }
+
+      let enteredPin = document.getElementById('rst2faPin').value.trim();
+      if(!/^\d{6}$/.test(enteredPin)){
+        showBanner('otpErr', '⚠️ Please enter your exact 6-Digit numeric Two-Step PIN!');
+        return;
+      }
+
+      if(quickHash(enteredPin) !== tfa.pinHash){
+        recordFailedPinAttempt(u);
+        return;
+      }
+
+      // Success: Reset fail counter & issue OTP
+      lockoutDB[u] = {fails:0, lockUntil:0};
+      sSet('wc3_lockout_db', JSON.stringify(lockoutDB));
+      issueVerifiedRecoveryOtp(u);
+    }
+
+    // Method B: Verify Trusted Hardware Device ID + Native Fingerprint/Face ID
+    function verifyWithBiometricForRecovery(){
+      let u = validateUserAndPhoneInput();
+      if(!u) return;
+
+      let tfa = twoStepDB[u];
+      let currentHwId = getMyHardwareId();
+      if(!tfa || !tfa.deviceId || tfa.deviceId !== currentHwId){
+        showBanner('otpErr', '🚫 <b>Untrusted Device!</b> Fingerprint/Face ID recovery only works on @' + u + '\'s linked phone. Please enter your 6-Digit Two-Step PIN above.');
+        return;
+      }
+
+      resetTargetUser = u;
+      if(window.AndroidNative && window.AndroidNative.authenticateBiometric){
+        window.AndroidNative.authenticateBiometric('RECOVER_ACCOUNT');
+      } else {
+        showBanner('otpErr', 'Biometric sensor unavailable.');
+      }
+    }
+
+    window.onBiometricCallback = function(action, success, msg){
+      if(action === 'LINK_PROFILE'){
+        if(success){
+          let hw = getMyHardwareId();
+          if(!twoStepDB[myUser]) twoStepDB[myUser] = {enabled:false, pinHash:'', deviceId:hw, bioEnabled:true};
+          else { twoStepDB[myUser].deviceId = hw; twoStepDB[myUser].bioEnabled = true; }
+          sSet('wc3_twostep_db', JSON.stringify(twoStepDB));
+          updateTwoStepProfileUI();
+          toast('✅ Fingerprint / Face ID & Hardware ID Linked!');
+        } else {
+          toast('❌ Biometric failed: ' + msg);
+        }
+      } else if(action === 'RECOVER_ACCOUNT'){
+        if(success && resetTargetUser){
+          lockoutDB[resetTargetUser] = {fails:0, lockUntil:0};
+          sSet('wc3_lockout_db', JSON.stringify(lockoutDB));
+          issueVerifiedRecoveryOtp(resetTargetUser);
+        } else {
+          showBanner('otpErr', '❌ Biometric verification failed: ' + msg);
+        }
+      }
+    };
+
+    function issueVerifiedRecoveryOtp(u){
+      resetTargetUser = u;
+      generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
+      document.getElementById('otpVerifySection').style.display = 'block';
+      triggerNativeNotification('WaveChat 2-Step Verified 🔐', 'Your recovery code for @' + u + ' is: ' + generatedOtp);
+      showBanner('otpErr', '✅ <b>Two-Step Identity Verified!</b><br>6-Digit Recovery Code sent to notification bar: <b>' + generatedOtp + '</b>');
+    }
+
+    function verifyOtpAndReset(){
+      let code = document.getElementById('rstOtpInput').value.trim();
+      let newP = document.getElementById('rstNewPass').value.trim();
+      if(newP.length < 6){ showBanner('otpErr', 'New Password must be at least 6 characters!'); return; }
+      if(!code || code !== generatedOtp){ showBanner('otpErr', 'Invalid 6-digit recovery code!'); return; }
+      usersDB[resetTargetUser] = newP;
+      sSet('wc3_users_db', JSON.stringify(usersDB));
+      if(client && client.connected){
+        client.publish('wc3/registry/' + resetTargetUser, JSON.stringify({
+          user:resetTargetUser, pass:newP, phoneHash:phonesDB[resetTargetUser]||'', twoStep:twoStepDB[resetTargetUser]||null
+        }), {qos:1, retain:true});
+      }
+      toast('✅ Password Updated Successfully!');
+      openOtpResetBox(false);
+      switchAuthMode('LOGIN');
+    }
+
+    /* ==================== TWO-STEP SETUP IN PROFILE ==================== */
+    function linkBiometricAndDevice(){
+      if(window.AndroidNative && window.AndroidNative.authenticateBiometric){
+        window.AndroidNative.authenticateBiometric('LINK_PROFILE');
+      } else {
+        toast('Biometric sensor not supported');
+      }
+    }
+
+    function saveTwoStepVerification(){
+      let rawPin = document.getElementById('inpTwoStepPin').value.trim();
+      if(!/^\d{6}$/.test(rawPin)){
+        toast('⚠️ Enter an exact 6-Digit Numeric PIN (numbers only)!');
+        return;
+      }
+      let hwId = getMyHardwareId();
+      let existingBio = (twoStepDB[myUser] && twoStepDB[myUser].bioEnabled) || false;
+      twoStepDB[myUser] = {
+        enabled: true,
+        pinHash: quickHash(rawPin),
+        deviceId: hwId,
+        bioEnabled: existingBio
+      };
+      sSet('wc3_twostep_db', JSON.stringify(twoStepDB));
+      document.getElementById('inpTwoStepPin').value = '';
+
+      if(client && client.connected){
+        client.publish('wc3/registry/' + myUser, JSON.stringify({
+          user:myUser, pass:usersDB[myUser], phoneHash:phonesDB[myUser]||'', twoStep:twoStepDB[myUser]
+        }), {qos:1, retain:true});
+      }
+      updateTwoStepProfileUI();
+      renderAllLists(); // Immediately removes the Official WaveChat Security Banner from Chats!
+      toast('🛡️ Two-Step Verification Enabled!');
+    }
+
+    function updateTwoStepProfileUI(){
+      let tfa = twoStepDB[myUser];
+      let badge = document.getElementById('twoStepStatusBadge');
+      let devLbl = document.getElementById('lblBioDeviceStatus');
+      if(tfa && tfa.enabled){
+        badge.innerText = 'ACTIVE ✔️';
+        badge.style.background = 'rgba(16,185,129,0.2)';
+        badge.style.color = '#34D399';
+        devLbl.innerText = '📱 Linked Hardware ID: ' + (tfa.deviceId ? tfa.deviceId.substring(0,8)+'...' : 'Set') + (tfa.bioEnabled ? ' • Biometric ON 👆' : '');
+      } else {
+        badge.innerText = 'OFF';
+        badge.style.background = 'rgba(244,63,94,0.2)';
+        badge.style.color = '#FDA4AF';
+        devLbl.innerText = '📱 Trusted Hardware ID: Not Linked Yet';
+      }
+    }
+
+    function jumpToTwoStepSetup(){
+      goToPage(3);
+      setTimeout(() => {
+        let box = document.getElementById('twoStepSetupBox');
+        if(box) box.scrollIntoView({behavior:'smooth'});
+        document.getElementById('inpTwoStepPin').focus();
+      }, 260);
+    }
+
+    /* ==================== 4. WHATSAPP-STYLE VOICE NOTE STUDIO ==================== */
+    function onChatInputChanged(){
+      let txt = document.getElementById('inMsg').value.trim();
+      document.getElementById('btnDynamicMic').style.display = txt.length > 0 ? 'none' : 'flex';
+      document.getElementById('btnDynamicSend').style.display = txt.length > 0 ? 'flex' : 'none';
+      sendTypingSignal();
+    }
+
+    function startVoiceNoteStudio(){
+      if(!window.AndroidNative || window.AndroidNative.startNativeAudioRecord() !== 'OK'){
+        toast('Allow Microphone permission first!');
+        return;
+      }
+      vnRecording = true;
+      vnRecordedB64 = '';
+      vnSeconds = 0;
+
+      document.getElementById('normalInputDock').style.display = 'none';
+      document.getElementById('vnStudioDock').style.display = 'flex';
+      document.getElementById('vnRecIndicator').style.display = 'inline-block';
+      document.getElementById('vnStatusText').innerText = 'Recording Voice...';
+      document.getElementById('vnTimerText').innerText = '0:00';
+
+      document.getElementById('btnVnStopRec').style.display = 'flex';
+      document.getElementById('btnVnPlayPreview').style.display = 'none';
+      document.getElementById('btnVnReRecord').style.display = 'none';
+
+      clearInterval(vnTimerInt);
+      vnTimerInt = setInterval(() => {
+        vnSeconds++;
+        let m = Math.floor(vnSeconds / 60);
+        let s = String(vnSeconds % 60).padStart(2, '0');
+        document.getElementById('vnTimerText').innerText = m + ':' + s;
+      }, 1000);
+    }
+
+    function stopAndPreviewVoiceNote(){
+      if(!vnRecording) return;
+      vnRecording = false;
+      clearInterval(vnTimerInt);
+      vnRecordedB64 = window.AndroidNative ? window.AndroidNative.stopNativeAudioRecord() : '';
+
+      if(!vnRecordedB64 || vnRecordedB64.length < 50){
+        toast('Recording too short!');
+        discardVoiceNoteStudio();
+        return;
+      }
+
+      document.getElementById('vnRecIndicator').style.display = 'none';
+      document.getElementById('vnStatusText').innerText = 'Ready to Listen / Send';
+      document.getElementById('btnVnStopRec').style.display = 'none';
+      document.getElementById('btnVnPlayPreview').style.display = 'flex';
+      document.getElementById('btnVnReRecord').style.display = 'flex';
+    }
+
+    function playPreviewVoiceNote(){
+      if(vnRecordedB64 && vnRecordedB64.length > 50){
+        toast('🔊 Playing your recorded voice preview...');
+        playNativeAudioB64(vnRecordedB64);
+      }
+    }
+
+    function discardVoiceNoteStudio(){
+      vnRecording = false;
+      vnRecordedB64 = '';
+      clearInterval(vnTimerInt);
+      if(window.AndroidNative && window.AndroidNative.cancelNativeAudioRecord){
+        window.AndroidNative.cancelNativeAudioRecord();
+      }
+      document.getElementById('vnStudioDock').style.display = 'none';
+      document.getElementById('normalInputDock').style.display = 'flex';
+      onChatInputChanged();
+      toast('🗑️ Voice recording discarded');
+    }
+
+    function sendVoiceNoteFromStudio(){
+      if(vnRecording){
+        vnRecording = false;
+        clearInterval(vnTimerInt);
+        vnRecordedB64 = window.AndroidNative ? window.AndroidNative.stopNativeAudioRecord() : '';
+      }
+      if(vnRecordedB64 && vnRecordedB64.length > 50){
+        let dur = document.getElementById('vnTimerText').innerText;
+        dispatchPacket('🎤 Voice Note (' + dur + ')', null, vnRecordedB64);
+        toast('🚀 Voice Note Sent!');
+      }
+      vnRecordedB64 = '';
+      document.getElementById('vnStudioDock').style.display = 'none';
+      document.getElementById('normalInputDock').style.display = 'flex';
+      onChatInputChanged();
+    }
+
+    /* ==================== 5. OWNERSHIP-CHECKED MESSAGE DELETE LOGIC ==================== */
+    function openMsgActions(id, replyStr, rawTxt, isMine){
+      selectedMsgId = id; replyQuote = replyStr; selectedMsgText = rawTxt;
+      let list = JSON.parse(sGet('wc3_msgs_' + myUser + '_' + curRoom, '[]'));
+      selectedMsgObj = list.find(x => x.id === id) || null;
+
+      // Only owner can Edit or Delete for Everyone!
+      document.getElementById('btnEditMsg').style.display = isMine ? 'flex' : 'none';
+      document.getElementById('btnDelEveryone').style.display = isMine ? 'flex' : 'none';
+      document.getElementById('msgActionModal').style.display = 'flex';
+    }
+
+    function actDeleteForEveryone(){
+      if(!selectedMsgObj || selectedMsgObj.dir !== 'OUT' || selectedMsgObj.sender !== myUser){
+        toast('🚫 You can only delete your own messages for everyone!');
+        return;
+      }
+      closeAllModals();
+      deleteLocalMessageById(curRoom, selectedMsgId);
+      if(client && client.connected){
+        let ackPkt = JSON.stringify({from:myUser, room:curRoom, isGroup:curIsGrp, msgId:selectedMsgId, status:'DELETED', sender:myUser});
+        if(curIsGrp) client.publish('wc3/group/' + curRoom, ackPkt, {qos:1});
+        else client.publish('wc3/ack/' + curRoom, ackPkt, {qos:1});
+      }
+      toast('🗑️ Deleted for Everyone');
+    }
+
+    function actDeleteForMe(){
+      closeAllModals();
+      deleteLocalMessageById(curRoom, selectedMsgId);
+      toast('🗑️ Deleted from your device');
+    }
+
+    /* ==================== SESSION, STATUSES & CLOUD BROKER ==================== */
+    function applyAvatarStyle(el, username, profObj){
+      if(!el) return;
+      let p = profObj || profilesDB[username] || {};
+      if(p.dp && p.dp.startsWith('data:image')){
+        el.innerText = ''; el.style.backgroundImage = 'url(' + p.dp + ')';
+      } else {
+        el.style.backgroundImage = 'none'; el.style.backgroundColor = p.color || '#0F172A';
+        el.innerText = (username || 'U').substring(0,1).toUpperCase();
+      }
+    }
+
+    function startSession(u){
+      myUser = u; sSet('wc3_user', u);
+      if(!profilesDB[myUser]){
+        profilesDB[myUser] = {user:myUser, name:myUser, bio:'Hey there! I am using WaveChat', color:'#0F172A', dp:''};
+        sSet('wc3_profiles_db', JSON.stringify(profilesDB));
+      }
+      contacts = JSON.parse(sGet('wc3_contacts_' + myUser, '[]'));
+      if(contacts.length === 0){ contacts.push({id:'global_lounge', isGroup:true}); saveContacts(); }
+      showScr('scrMainShell'); goToPage(0); renderAllLists(); renderStatusTab(); loadProfilePageData(); connectCloudBroker();
+    }
+
+    function cleanExpiredStatuses(){
+      let now = Date.now(), changed = false;
+      Object.keys(statusesDB).forEach(u => {
+        let valid = (statusesDB[u] || []).filter(st => (now - st.ts) < 86400000);
+        if(valid.length !== (statusesDB[u] || []).length){ statusesDB[u] = valid; changed = true; }
+      });
+      if(changed) sSet('wc3_statuses_db', JSON.stringify(statusesDB));
+    }
+
+    function openTextStatusCreator(){ document.getElementById('stTextInp').value = ''; document.getElementById('textStatusModal').style.display = 'flex'; }
+    function setStBg(grad){ selectedStatusBg = grad; document.getElementById('stTextInp').style.background = grad; }
+    function publishTextStatus(){
+      let txt = document.getElementById('stTextInp').value.trim();
+      if(!txt){ toast('Type something for your status!'); return; }
+      closeAllModals();
+      saveAndBroadcastNewStatus({id:'st_'+Date.now(), user:myUser, type:'TEXT', text:txt, bg:selectedStatusBg, img:'', time:new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}), ts:Date.now(), views:[]});
+    }
+    function triggerStatusPhoto(){ document.getElementById('statusImgPicker').click(); }
+    function onStatusPhotoPicked(ev){
+      let file = ev.target.files[0]; if(!file) return;
+      let reader = new FileReader();
+      reader.onload = function(e){
+        let img = new Image();
+        img.onload = function(){
+          let canvas = document.createElement('canvas'); let max = 650, w = img.width, h = img.height;
+          if(w > h && w > max){ h *= max/w; w = max; } else if(h > max){ w *= max/h; h = max; }
+          canvas.width = w; canvas.height = h; canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          pendingStatusImg = canvas.toDataURL('image/jpeg', 0.72);
+          document.getElementById('stPhotoPreview').src = pendingStatusImg;
+          document.getElementById('stCaptionInp').value = '';
+          document.getElementById('photoStatusModal').style.display = 'flex';
+        }; img.src = e.target.result;
+      }; reader.readAsDataURL(file); ev.target.value = '';
+    }
+    function publishPhotoStatus(){
+      let cap = document.getElementById('stCaptionInp').value.trim();
+      closeAllModals();
+      saveAndBroadcastNewStatus({id:'st_'+Date.now(), user:myUser, type:'IMAGE', text:cap, bg:'#000', img:pendingStatusImg, time:new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}), ts:Date.now(), views:[]});
+    }
+    function saveAndBroadcastNewStatus(stObj){
+      cleanExpiredStatuses();
+      if(!statusesDB[myUser]) statusesDB[myUser] = [];
+      statusesDB[myUser].push(stObj);
+      if(statusesDB[myUser].length > 8) statusesDB[myUser].shift();
+      sSet('wc3_statuses_db', JSON.stringify(statusesDB));
+      if(client && client.connected) client.publish('wc3/status/' + myUser, JSON.stringify(statusesDB[myUser]), {qos:1, retain:true});
+      renderStatusTab(); toast('Status Posted!');
+    }
+
+    function renderStatusTab(){
+      cleanExpiredStatuses();
+      let box = document.getElementById('listStatusBox'); if(!box) return;
+      let myList = statusesDB[myUser] || [], myFp = profilesDB[myUser] || {};
+      let myHasDp = (myFp.dp && myFp.dp.startsWith('data:image'));
+      let myAvStyle = myHasDp ? ('background-image:url(' + myFp.dp + ');') : ('background:' + (myFp.color || '#0F172A') + ';');
+      let myAvTxt = myHasDp ? '' : myUser.substring(0,1).toUpperCase();
+
+      let html = '<div class="sec-label">My Status</div>';
+      if(myList.length > 0){
+        let lastSt = myList[myList.length - 1];
+        html += '<div class="c-card" onclick="openStatusViewer(\'' + myUser + '\')">' +
+          '<div class="av-ring status-unseen"><div class="av-in" style="' + myAvStyle + '">' + myAvTxt + '</div></div>' +
+          '<div class="c-mid"><div class="c-name">My Status (' + myList.length + ')</div><div class="c-prev">Posted at ' + lastSt.time + ' • Tap to view</div></div></div>';
+      } else {
+        html += '<div class="c-card" onclick="openTextStatusCreator()">' +
+          '<div class="av-ring"><div class="av-in" style="' + myAvStyle + '">' + myAvTxt + '</div></div>' +
+          '<div class="c-mid"><div class="c-name">My Status</div><div class="c-prev">Tap to add a status update</div></div></div>';
+      }
+
+      html += '<div class="sec-label">Recent Updates</div>';
+      let cnt = 0;
+      Object.keys(statusesDB).forEach(u => {
+        if(u === myUser) return;
+        let uList = statusesDB[u] || []; if(uList.length === 0) return;
+        cnt++;
+        let fp = profilesDB[u] || {};
+        let disp = fp.name ? (fp.name + ' (@' + u + ')') : ('@' + u);
+        let hasDp = (fp.dp && fp.dp.startsWith('data:image'));
+        let avStyle = hasDp ? ('background-image:url(' + fp.dp + ');') : ('background:' + (fp.color || '#0F172A') + ';');
+        let avTxt = hasDp ? '' : u.substring(0,1).toUpperCase();
+        let lastSt = uList[uList.length - 1];
+        html += '<div class="c-card" onclick="openStatusViewer(\'' + u + '\')">' +
+          '<div class="av-ring status-unseen"><div class="av-in" style="' + avStyle + '">' + avTxt + '</div></div>' +
+          '<div class="c-mid"><div class="c-name">' + disp + '</div><div class="c-prev">' + uList.length + ' story • ' + lastSt.time + '</div></div></div>';
+      });
+      if(cnt === 0) html += '<div style="text-align:center;color:#64748B;padding:40px 20px;font-size:13px;">No status updates from friends yet.</div>';
+      box.innerHTML = html;
+    }
+
+    function openStatusViewer(targetUser){
+      let list = statusesDB[targetUser] || []; if(list.length === 0) return;
+      viewingStatusUser = targetUser; viewingSlideIdx = 0;
+      document.getElementById('statusViewer').style.display = 'flex';
+      showCurrentStatusSlide();
+    }
+    function showCurrentStatusSlide(){
+      clearTimeout(statusSlideTimer);
+      let list = statusesDB[viewingStatusUser] || [];
+      if(viewingSlideIdx >= list.length){ closeStatusViewer(); return; }
+      let st = list[viewingSlideIdx];
+
+      let progHtml = '';
+      for(let i=0; i<list.length; i++){
+        let w = (i < viewingSlideIdx) ? '100%' : '0%';
+        progHtml += '<div class="st-prog-bar"><div id="stFill_' + i + '" class="st-prog-fill" style="width:' + w + '"></div></div>';
+      }
+      document.getElementById('stProgContainer').innerHTML = progHtml;
+      setTimeout(() => {
+        let activeFill = document.getElementById('stFill_' + viewingSlideIdx);
+        if(activeFill){ activeFill.style.transition = 'width 5s linear'; activeFill.style.width = '100%'; }
+      }, 40);
+
+      document.getElementById('stViewUser').innerText = '@' + viewingStatusUser;
+      document.getElementById('stViewTime').innerText = st.time;
+      applyAvatarStyle(document.getElementById('stViewAv'), viewingStatusUser);
+
+      let body = document.getElementById('stBodyBox');
+      if(st.type === 'IMAGE'){
+        body.style.background = '#000';
+        body.innerHTML = '<img src="' + st.img + '" style="max-width:100%;max-height:82%;border-radius:12px;object-fit:contain;" />' + (st.text ? '<div class="st-caption">' + st.text + '</div>' : '');
+      } else {
+        body.style.background = st.bg || 'linear-gradient(135deg,#00C6FF,#0072FF)';
+        body.innerHTML = '<div style="font-size:24px;font-weight:800;line-height:1.4;padding:24px;">' + st.text + '</div>';
+      }
+
+      if(viewingStatusUser === myUser){
+        document.getElementById('btnDeleteMyStatus').style.display = 'flex';
+        document.getElementById('stOwnerViews').style.display = 'block';
+        let vList = st.views || [];
+        document.getElementById('stOwnerViews').innerText = '👁️ Seen by ' + vList.length + (vList.length > 0 ? (' (' + vList.join(', ') + ')') : '');
+        document.getElementById('stReplyDock').style.display = 'none';
+      } else {
+        document.getElementById('btnDeleteMyStatus').style.display = 'none';
+        document.getElementById('stOwnerViews').style.display = 'none';
+        document.getElementById('stReplyDock').style.display = 'flex';
+        if(client && client.connected) client.publish('wc3/status_ack/' + viewingStatusUser, JSON.stringify({stId:st.id, viewer:myUser, type:'VIEW'}));
+      }
+      statusSlideTimer = setTimeout(nextStatusSlide, 5000);
+    }
+    function nextStatusSlide(){ viewingSlideIdx++; showCurrentStatusSlide(); }
+    function closeStatusViewer(){ clearTimeout(statusSlideTimer); document.getElementById('statusViewer').style.display = 'none'; }
+    function deleteCurrentStatusSlide(){
+      let list = statusesDB[myUser] || []; list.splice(viewingSlideIdx, 1); statusesDB[myUser] = list;
+      sSet('wc3_statuses_db', JSON.stringify(statusesDB));
+      if(client && client.connected) client.publish('wc3/status/' + myUser, JSON.stringify(statusesDB[myUser]), {qos:1, retain:true});
+      toast('Status Deleted'); closeStatusViewer(); renderStatusTab();
+    }
+    function likeCurrentStatus(){
+      let list = statusesDB[viewingStatusUser] || [], st = list[viewingSlideIdx]; if(!st) return;
+      ensureContact(viewingStatusUser, false); curRoom = viewingStatusUser; curIsGrp = false;
+      replyQuote = 'Status: ' + (st.text || 'Photo Story');
+      dispatchPacket('❤️ Liked your Status!', null, null);
+      toast('❤️ Sent Like!'); closeStatusViewer();
+    }
+    function replyToCurrentStatus(){
+      let inp = document.getElementById('stReplyInp'), txt = inp.value.trim(); if(!txt) return;
+      let list = statusesDB[viewingStatusUser] || [], st = list[viewingSlideIdx]; inp.value = '';
+      ensureContact(viewingStatusUser, false); curRoom = viewingStatusUser; curIsGrp = false;
+      replyQuote = 'Status: ' + (st ? (st.text || 'Photo Story') : 'Story');
+      dispatchPacket(txt, null, null);
+      toast('Reply sent!'); closeStatusViewer(); openRoom(viewingStatusUser, false);
+    }
+
+    /* ==================== CLOUD BROKER (ZERO PHONE EXPOSURE) ==================== */
+    function connectCloudBroker(){
+      if(typeof mqtt === 'undefined') return;
+      if(client) { try{ client.end(); }catch(e){} }
+      const cid = 'wc11_' + myUser + '_' + Math.random().toString(16).substring(2, 8);
+      client = mqtt.connect('wss://broker.emqx.io:8084/mqtt', { clientId: cid, clean: false, reconnectPeriod: 2000 });
+
+      client.on('connect', () => {
+        document.getElementById('netStatus').innerText = 'Online';
+        client.subscribe('wc3/registry/+', {qos: 1});
+        client.subscribe('wc3/profiles/+', {qos: 1});
+        client.subscribe('wc3/status/+', {qos: 1});
+        client.subscribe('wc3/status_ack/' + myUser, {qos: 1});
+        client.subscribe('wc3/inbox/' + myUser, {qos: 1});
+        client.subscribe('wc3/mailbox/' + myUser, {qos: 1});
+        client.subscribe('wc3/ack/' + myUser, {qos: 1});
+        client.subscribe('wc3/typing/' + myUser, {qos: 0});
+        contacts.forEach(c => { if(c.isGroup) client.subscribe('wc3/group/' + c.id, {qos: 1}); });
+
+        if(usersDB[myUser]){
+          client.publish('wc3/registry/' + myUser, JSON.stringify({
+            user:myUser, pass:usersDB[myUser], phoneHash:phonesDB[myUser]||'', twoStep:twoStepDB[myUser]||null
+          }), {qos:1, retain:true});
+        }
+        if(profilesDB[myUser]){
+          // Never broadcast raw phone number in profile packet!
+          let safeProfile = {user:myUser, name:profilesDB[myUser].name, bio:profilesDB[myUser].bio, color:profilesDB[myUser].color, dp:profilesDB[myUser].dp};
+          client.publish('wc3/profiles/' + myUser, JSON.stringify(safeProfile), {qos:1, retain:true});
+        }
+        if(statusesDB[myUser]) client.publish('wc3/status/' + myUser, JSON.stringify(statusesDB[myUser]), {qos:1, retain:true});
+      });
+
+      client.on('message', (topic, rawBuf) => {
+        try {
+          let pkt = JSON.parse(rawBuf.toString());
+          if(topic.startsWith('wc3/registry/')){
+            if(pkt.user){
+              usersDB[pkt.user] = pkt.pass;
+              if(pkt.phoneHash) phonesDB[pkt.user] = pkt.phoneHash;
+              if(pkt.twoStep) twoStepDB[pkt.user] = pkt.twoStep;
+              sSet('wc3_users_db', JSON.stringify(usersDB));
+              sSet('wc3_phones_db', JSON.stringify(phonesDB));
+              sSet('wc3_twostep_db', JSON.stringify(twoStepDB));
+            }
+            return;
+          }
+          if(topic.startsWith('wc3/profiles/')){
+            if(pkt.user){
+              profilesDB[pkt.user] = {user:pkt.user, name:pkt.name, bio:pkt.bio, color:pkt.color, dp:pkt.dp};
+              sSet('wc3_profiles_db', JSON.stringify(profilesDB));
+              if(curRoom === pkt.user) updateRoomHeaderProfile(); else renderAllLists();
+            }
+            return;
+          }
+          if(topic.startsWith('wc3/status/')){
+            let stUser = topic.split('/')[2];
+            if(stUser && Array.isArray(pkt)){
+              statusesDB[stUser] = pkt; sSet('wc3_statuses_db', JSON.stringify(statusesDB));
+              if(stUser !== myUser && pkt.length > 0) document.getElementById('badgeStatus').style.display = 'block';
+              if(currentPageIdx === 2) renderStatusTab();
+            }
+            return;
+          }
+          if(topic === 'wc3/status_ack/' + myUser){
+            let myList = statusesDB[myUser] || [];
+            myList.forEach(s => { if(s.id === pkt.stId){ if(!s.views) s.views = []; if(!s.views.includes('@'+pkt.viewer)) s.views.push('@'+pkt.viewer); } });
+            sSet('wc3_statuses_db', JSON.stringify(statusesDB));
+            return;
+          }
+          if(topic === 'wc3/mailbox/' + myUser){
+            if(Array.isArray(pkt) && pkt.length > 0){
+              let ch = false; pkt.forEach(m => { if(processIncomingMessage(m)) ch = true; });
+              client.publish('wc3/mailbox/' + myUser, '[]', {qos: 1, retain: true});
+              if(ch){ if(curRoom) renderRoomMessages(); else renderAllLists(); }
+            }
+            return;
+          }
+          if(topic === 'wc3/ack/' + myUser || (topic.startsWith('wc3/group/') && pkt.status === 'DELETED')){
+            if(pkt.status === 'DELETED'){
+              // Verify Ownership before allowing remote delete!
+              let targetRoom = pkt.isGroup ? pkt.room : pkt.from;
+              verifyAndDeleteRemoteMsg(targetRoom, pkt.msgId, pkt.from);
+            }
+            else if(pkt.status.startsWith('REACT:')) applyLocalReaction(pkt.from, pkt.msgId, pkt.status.substring(6));
+            else if(pkt.status.startsWith('EDIT:')) applyLocalEdit(pkt.from, pkt.msgId, pkt.status.substring(5));
+            else if(pkt.status.startsWith('POLLVOTE:')) applyLocalPollVote(pkt.from, pkt.msgId, parseInt(pkt.status.substring(9)));
+            else updateMessageTickStatus(pkt.from, pkt.msgId, pkt.status);
+            return;
+          }
+          if(topic === 'wc3/typing/' + myUser){
+            if(curRoom === pkt.from){
+              let sub = document.getElementById('roomSub'); sub.innerText = '@' + pkt.from + ' is typing...';
+              clearTimeout(typingTimer); typingTimer = setTimeout(updateRoomHeaderProfile, 2000);
+            }
+            return;
+          }
+          if(pkt.sender === myUser) return;
+          if(processIncomingMessage(pkt)){ if(curRoom === (pkt.isGroup ? pkt.room : pkt.sender)) renderRoomMessages(); else renderAllLists(); }
+        } catch(e){}
+      });
+    }
+
+    function verifyAndDeleteRemoteMsg(roomKey, msgId, requesterUser){
+      let storeKey = 'wc3_msgs_' + myUser + '_' + roomKey;
+      let list = JSON.parse(sGet(storeKey, '[]'));
+      // Ownership enforcement: Only delete if requesterUser is the actual sender of that message!
+      let filtered = list.filter(m => !(m.id === msgId && m.sender === requesterUser));
+      if(filtered.length !== list.length){
+        sSet(storeKey, JSON.stringify(filtered));
+        if(curRoom === roomKey) renderRoomMessages();
+      }
+    }
+
+    function processIncomingMessage(pkt){
+      if(!pkt || !pkt.id || !pkt.sender) return false;
+      let roomKey = pkt.isGroup ? pkt.room : pkt.sender;
+      ensureContact(roomKey, pkt.isGroup);
+      let storeKey = 'wc3_msgs_' + myUser + '_' + roomKey;
+      let list = JSON.parse(sGet(storeKey, '[]'));
+      if(list.some(m => m.id === pkt.id)) return false;
+
+      list.push({
+        id:pkt.id, dir:'IN', sender:pkt.sender, text:pkt.text, img:pkt.img, audio:pkt.audio,
+        poll:pkt.poll, loc:pkt.loc, sharedUser:pkt.sharedUser, fwd:pkt.fwd,
+        edited:false, reply:pkt.reply, react:'', time:pkt.time, status:'SEEN'
+      });
+      sSet(storeKey, JSON.stringify(list));
+
+      let prev = pkt.poll ? '📊 Poll' : (pkt.audio ? '🎤 Voice Note' : (pkt.img ? '📷 Photo' : pkt.text));
+      sSet('wc3_lastmsg_' + myUser + '_' + roomKey, '@' + pkt.sender + ': ' + prev);
+      sSet('wc3_lasttime_' + myUser + '_' + roomKey, pkt.time);
+
+      if(curRoom !== roomKey || document.hidden) triggerNativeNotification(pkt.isGroup ? ('Group: ' + pkt.room) : ('@' + pkt.sender), prev);
+      if(curRoom === roomKey) sendAckReceipt(pkt.sender, pkt.id, 'SEEN');
+      else {
+        let uKey = 'wc3_unread_' + myUser + '_' + roomKey;
+        sSet(uKey, (parseInt(sGet(uKey, '0')) + 1).toString());
+        sendAckReceipt(pkt.sender, pkt.id, 'DELIVERED');
+      }
+      return true;
+    }
+
+    /* ==================== ATTACHMENTS, POLLS, PROFILE & CHATS ==================== */
+    function toggleAttachSheet(){
+      let s = document.getElementById('attachSheet');
+      s.style.display = (s.style.display === 'grid') ? 'none' : 'grid';
+    }
+    function cycleChatWallpaper(){
+      curWallIdx = (curWallIdx + 1) % wallpapers.length;
+      document.getElementById('msgStream').style.background = wallpapers[curWallIdx];
+      toast('Wallpaper Changed!');
+    }
+    function openPollModal(){
+      document.getElementById('pollQuestion').value = '';
+      document.getElementById('pollOpt1').value = '';
+      document.getElementById('pollOpt2').value = '';
+      document.getElementById('pollOpt3').value = '';
+      document.getElementById('pollModal').style.display = 'flex';
+    }
+    function sendPollMessage(){
+      let q = document.getElementById('pollQuestion').value.trim();
+      let o1 = document.getElementById('pollOpt1').value.trim();
+      let o2 = document.getElementById('pollOpt2').value.trim();
+      let o3 = document.getElementById('pollOpt3').value.trim();
+      if(!q || !o1 || !o2){ toast('Enter Question and 2 Options!'); return; }
+      let opts = [{txt:o1, votes:0}, {txt:o2, votes:0}];
+      if(o3) opts.push({txt:o3, votes:0});
+      closeAllModals();
+      dispatchPacket('📊 Poll: ' + q, null, null, {q:q, opts:opts});
+    }
+    function voteOnPoll(msgId, optIdx){
+      let storeKey = 'wc3_msgs_' + myUser + '_' + curRoom;
+      let list = JSON.parse(sGet(storeKey, '[]'));
+      let targetSender = curRoom;
+      list.forEach(m => { if(m.id === msgId && m.poll){ m.poll.opts[optIdx].votes = (m.poll.opts[optIdx].votes || 0) + 1; targetSender = m.sender; } });
+      sSet(storeKey, JSON.stringify(list)); renderRoomMessages();
+      if(client && client.connected){
+        let target = curIsGrp ? curRoom : (targetSender === myUser ? curRoom : targetSender);
+        client.publish('wc3/ack/' + target, JSON.stringify({from:myUser, msgId:msgId, status:'POLLVOTE:' + optIdx}), {qos:1});
+      }
+    }
+    function applyLocalPollVote(roomKey, msgId, optIdx){
+      let storeKey = 'wc3_msgs_' + myUser + '_' + roomKey;
+      let list = JSON.parse(sGet(storeKey, '[]'));
+      list.forEach(m => { if(m.id === msgId && m.poll && m.poll.opts[optIdx]) m.poll.opts[optIdx].votes = (m.poll.opts[optIdx].votes || 0) + 1; });
+      sSet(storeKey, JSON.stringify(list)); if(curRoom === roomKey) renderRoomMessages();
+    }
+    function sendLiveLocationCard(){
+      if(navigator.geolocation){
+        navigator.geolocation.getCurrentPosition(pos => {
+          let coords = pos.coords.latitude.toFixed(4) + ', ' + pos.coords.longitude.toFixed(4);
+          dispatchPacket('📍 Live Location (' + coords + ')', null, null, null, coords);
+        }, () => { dispatchPacket('📍 Shared Location: Jaipur, Rajasthan', null, null, null, '26.8505, 75.8127'); });
+      } else dispatchPacket('📍 Shared Location: Jaipur, Rajasthan', null, null, null, '26.8505, 75.8127');
+    }
+    function openShareContactModal(){ document.getElementById('shareContactInp').value = ''; document.getElementById('shareContactModal').style.display = 'flex'; }
+    function sendSharedContact(){
+      let u = document.getElementById('shareContactInp').value.trim().toLowerCase().replace('@','');
+      if(!u) return; closeAllModals();
+      dispatchPacket('👤 Contact Card: @' + u, null, null, null, null, u);
+    }
+    function openEditMsgModal(){
+      closeAllModals(); document.getElementById('editMsgInp').value = selectedMsgText;
+      document.getElementById('editMsgModal').style.display = 'flex';
+    }
+    function saveEditedMessage(){
+      let newTxt = document.getElementById('editMsgInp').value.trim(); if(!newTxt) return;
+      closeAllModals(); applyLocalEdit(curRoom, selectedMsgId, newTxt);
+      if(!curIsGrp) sendAckReceipt(curRoom, selectedMsgId, 'EDIT:' + newTxt);
+      toast('Message Edited!');
+    }
+    function applyLocalEdit(roomKey, msgId, newTxt){
+      let storeKey = 'wc3_msgs_' + myUser + '_' + roomKey;
+      let list = JSON.parse(sGet(storeKey, '[]'));
+      list.forEach(m => { if(m.id === msgId){ m.text = newTxt; m.edited = true; } });
+      sSet(storeKey, JSON.stringify(list)); if(curRoom === roomKey) renderRoomMessages();
+    }
+    function openForwardModal(){
+      closeAllModals();
+      let box = document.getElementById('forwardListBox'), html = '';
+      contacts.forEach(c => {
+        html += '<div class="c-card" onclick="executeForwardTo(\'' + c.id + '\', ' + c.isGroup + ')">' +
+          '<div class="av-ring" style="width:38px;height:38px;"><div class="av-in">' + c.id.substring(0,1).toUpperCase() + '</div></div>' +
+          '<div class="c-mid"><div class="c-name">' + (c.isGroup ? c.id : ('@'+c.id)) + '</div></div></div>';
+      });
+      box.innerHTML = html; document.getElementById('forwardModal').style.display = 'flex';
+    }
+    function executeForwardTo(targetId, isGrp){
+      closeAllModals(); openRoom(targetId, isGrp);
+      if(selectedMsgObj){ dispatchPacket(selectedMsgObj.text, selectedMsgObj.img, selectedMsgObj.audio, null, null, null, true); toast('↪️ Forwarded!'); }
+    }
+    function actStarMsg(){
+      closeAllModals();
+      let stars = JSON.parse(sGet('wc3_stars_' + myUser, '[]'));
+      stars.unshift({from:selectedMsgObj ? selectedMsgObj.sender : curRoom, text:selectedMsgText, time:new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})});
+      sSet('wc3_stars_' + myUser, JSON.stringify(stars)); toast('⭐ Starred!');
+    }
+    function openStarredModal(){
+      let stars = JSON.parse(sGet('wc3_stars_' + myUser, '[]'));
+      let box = document.getElementById('starredListBox');
+      if(stars.length === 0) box.innerHTML = '<div style="text-align:center;color:#64748B;padding:24px;">No starred messages yet.</div>';
+      else {
+        let html = '';
+        stars.forEach(s => { html += '<div style="background:#0C101D;padding:10px;border-radius:12px;margin-bottom:8px;border-left:3px solid #F59E0B;"><div style="font-size:11px;color:#38BDF8;font-weight:700;">@' + s.from + ' • ' + s.time + '</div><div style="margin-top:3px;color:#FFF;">' + s.text + '</div></div>'; });
+        box.innerHTML = html;
+      }
+      document.getElementById('starredModal').style.display = 'flex';
+    }
+
+    function triggerProfilePicPicker(){ document.getElementById('dpPicker').click(); }
+    function onProfilePicSelected(ev){
+      let file = ev.target.files[0]; if(!file) return;
+      let reader = new FileReader();
+      reader.onload = function(e){
+        let img = new Image();
+        img.onload = function(){
+          let canvas = document.createElement('canvas'); canvas.width = 180; canvas.height = 180;
+          let minDim = Math.min(img.width, img.height);
+          canvas.getContext('2d').drawImage(img, (img.width-minDim)/2, (img.height-minDim)/2, minDim, minDim, 0, 0, 180, 180);
+          myProfilePicData = canvas.toDataURL('image/jpeg', 0.75);
+          if(!profilesDB[myUser]) profilesDB[myUser] = {user:myUser};
+          profilesDB[myUser].dp = myProfilePicData;
+          applyAvatarStyle(document.getElementById('profAvBig'), myUser, profilesDB[myUser]);
+          toast('Photo selected! Tap Save Profile Changes.');
+        }; img.src = e.target.result;
+      }; reader.readAsDataURL(file); ev.target.value = '';
+    }
+
+    function loadProfilePageData(){
+      let prof = profilesDB[myUser] || {name:myUser, bio:'Hey there! I am using WaveChat', color:'#0F172A', dp:''};
+      myProfilePicData = prof.dp || '';
+      document.getElementById('profHandleLbl').innerText = '@' + myUser;
+      document.getElementById('profNameInp').value = prof.name || '';
+      document.getElementById('profBioInp').value = prof.bio || '';
+      document.getElementById('profPhoneInp').value = sGet('wc3_my_raw_phone_' + myUser, '');
+      selectedAvatarColor = prof.color || '#0F172A';
+      applyAvatarStyle(document.getElementById('profAvBig'), myUser, prof);
+      updateTwoStepProfileUI();
+    }
+    function selectThemeColor(c){
+      selectedAvatarColor = c; myProfilePicData = '';
+      let av = document.getElementById('profAvBig');
+      av.style.backgroundImage = 'none'; av.style.backgroundColor = c; av.innerText = myUser.substring(0,1).toUpperCase();
+    }
+    function saveProfilePage(){
+      let nm = document.getElementById('profNameInp').value.trim() || myUser;
+      let bio = document.getElementById('profBioInp').value.trim() || 'Hey there! I am using WaveChat';
+      let ph = document.getElementById('profPhoneInp').value.trim();
+      profilesDB[myUser] = {user:myUser, name:nm, bio:bio, color:selectedAvatarColor, dp:myProfilePicData};
+      if(ph && ph.length >= 10){
+        sSet('wc3_my_raw_phone_' + myUser, ph);
+        phonesDB[myUser] = quickHash(ph.slice(-10));
+        sSet('wc3_phones_db', JSON.stringify(phonesDB));
+      }
+      sSet('wc3_profiles_db', JSON.stringify(profilesDB));
+      if(client && client.connected){
+        client.publish('wc3/profiles/' + myUser, JSON.stringify(profilesDB[myUser]), {qos:1, retain:true});
+      }
+      loadProfilePageData(); renderAllLists(); toast('Profile Saved Privately!');
+    }
+    function confirmLogout(){
+      document.getElementById('cfTitle').innerText = 'Log Out of @' + myUser + '?';
+      document.getElementById('cfDesc').innerText = 'Your chats stay saved on this phone.';
+      document.getElementById('cfBtnYes').onclick = () => {
+        closeAllModals(); sRem('wc3_user'); if(client) client.end(); showScr('scrAuth'); switchAuthMode('LOGIN');
+      };
+      document.getElementById('confirmModal').style.display = 'flex';
+    }
+
+    function saveContacts(){ sSet('wc3_contacts_' + myUser, JSON.stringify(contacts)); }
+    function ensureContact(id, isGrp){
+      if(!contacts.some(c => c.id === id)){
+        contacts.unshift({id:id, isGroup:isGrp}); saveContacts();
+        if(isGrp && client && client.connected) client.subscribe('wc3/group/' + id, {qos:1});
+      }
+    }
+
+    /* ==================== 3. OFFICIAL WAVECHAT SECURITY BANNER + CHAT LIST ==================== */
+    function renderAllLists(){
+      let qDm = document.getElementById('searchDm').value.toLowerCase();
+      let qGrp = document.getElementById('searchGrp').value.toLowerCase();
+      let dmHtml = '', grpHtml = '', uDm = 0, uGrp = 0, dmM = 0, grpM = 0;
+
+      // 3. OFFICIAL WAVECHAT SECURITY ALERT (Shown at Top if Two-Step Verification is OFF!)
+      let my2fa = twoStepDB[myUser];
+      if(!my2fa || !my2fa.enabled){
+        dmHtml += '<div class="official-sec-card" onclick="jumpToTwoStepSetup()">' +
+          '<div class="av-ring" style="background:linear-gradient(135deg,#10B981,#0284C7);"><div class="av-in" style="background:#064E3B;font-size:20px;">🛡️</div></div>' +
+          '<div class="c-mid">' +
+            '<div class="c-name">WaveChat Official <span class="official-badge">✔️ VERIFIED</span></div>' +
+            '<div class="c-prev" style="color:#A7F3D0;font-weight:600;">Apna account safe rakhein, Two-Step Verification abhi chalu karein →</div>' +
+          '</div>' +
+        '</div>';
+      }
+
+      contacts.forEach(c => {
+        let fp = profilesDB[c.id] || {};
+        let dispName = c.isGroup ? c.id : (fp.name ? (fp.name + ' (@' + c.id + ')') : ('@' + c.id));
+        let hasDp = (fp.dp && fp.dp.startsWith('data:image'));
+        let avStyle = hasDp ? ('background-image:url(' + fp.dp + ');') : ('background:' + (fp.color || '#0F172A') + ';');
+        let avText = hasDp ? '' : c.id.substring(0,1).toUpperCase();
+        let prev = sGet('wc3_lastmsg_' + myUser + '_' + c.id, 'Tap to start chatting');
+        let time = sGet('wc3_lasttime_' + myUser + '_' + c.id, 'Live');
+        let unread = parseInt(sGet('wc3_unread_' + myUser + '_' + c.id, '0'));
+        let hasSt = (statusesDB[c.id] && statusesDB[c.id].length > 0);
+
+        let card = '<div class="c-card" onclick="openRoom(\'' + c.id + '\', ' + c.isGroup + ')">' +
+          '<div class="av-ring ' + (hasSt ? 'status-unseen' : '') + '"><div class="av-in" style="' + avStyle + '">' + avText + '</div></div>' +
+          '<div class="c-mid"><div class="c-name">' + dispName + '</div><div class="c-prev">' + prev + '</div></div>' +
+          '<div class="c-right"><div class="c-time">' + time + '</div>' + (unread > 0 ? '<div class="unread-badge">' + unread + '</div>' : '') + '</div></div>';
+        if(c.isGroup){ uGrp += unread; if(!qGrp || dispName.toLowerCase().includes(qGrp)){ grpHtml += card; grpM++; } }
+        else { uDm += unread; if(!qDm || dispName.toLowerCase().includes(qDm)){ dmHtml += card; dmM++; } }
+      });
+
+      document.getElementById('listDmBox').innerHTML = (qDm && dmM===0) ? '<div style="text-align:center;color:#FDA4AF;padding:40px 20px;font-size:13px;">User does not exist in your chats.</div>' : dmHtml;
+      document.getElementById('listGrpBox').innerHTML = (qGrp && grpM===0) ? '<div style="text-align:center;color:#FDA4AF;padding:40px 20px;font-size:13px;">Group does not exist.</div>' : grpHtml;
+      let bDm = document.getElementById('badgeChats'); bDm.style.display = uDm > 0 ? 'block' : 'none'; bDm.innerText = uDm;
+      let bGrp = document.getElementById('badgeGroups'); bGrp.style.display = uGrp > 0 ? 'block' : 'none'; bGrp.innerText = uGrp;
+    }
+
+    function openNewChatModal(isGrp){
+      modalGrp = isGrp; document.getElementById('ncErrBanner').style.display = 'none';
+      document.getElementById('ncTitle').innerText = isGrp ? 'Create or Join Group' : 'Find & Message Friend';
+      document.getElementById('ncInput').value = ''; document.getElementById('newChatModal').style.display = 'flex';
+    }
+    function confirmNewChat(){
+      let id = document.getElementById('ncInput').value.trim().toLowerCase().replace('@','').replace(/[^a-z0-9_]/g,'');
+      if(!id) return;
+      if(!modalGrp){
+        if(id === myUser){ showBanner('ncErrBanner', 'Cannot chat with your own ID!'); return; }
+        if(!usersDB[id] && !profilesDB[id]){ showBanner('ncErrBanner', 'User <b>@' + id + '</b> does not exist on WaveChat!'); return; }
+      }
+      ensureContact(id, modalGrp); closeAllModals(); renderAllLists(); openRoom(id, modalGrp);
+    }
+
+    function updateRoomHeaderProfile(){
+      if(!curRoom) return;
+      let fp = profilesDB[curRoom] || {};
+      document.getElementById('roomName').innerText = curIsGrp ? curRoom : (fp.name || ('@' + curRoom));
+      document.getElementById('roomSub').innerText = curIsGrp ? 'Squad Group' : (fp.bio || 'Online');
+      applyAvatarStyle(document.getElementById('roomAv'), curRoom, fp);
+      let pinned = sGet('wc3_pin_' + myUser + '_' + curRoom, '');
+      let pb = document.getElementById('pinBanner');
+      if(pinned){ pb.style.display = 'flex'; document.getElementById('pinTxt').innerText = 'Pinned: ' + pinned; } else pb.style.display = 'none';
+    }
+    function openRoom(id, isGrp){
+      curRoom = id; curIsGrp = isGrp; sSet('wc3_unread_' + myUser + '_' + id, '0');
+      document.getElementById('inChatSearchBar').style.display = 'none';
+      document.getElementById('attachSheet').style.display = 'none';
+      document.getElementById('inMsgFilter').value = '';
+      onChatInputChanged();
+      updateRoomHeaderProfile(); showScr('scrConv'); renderRoomMessages();
+      if(!isGrp) sendAckReceipt(id, 'ALL', 'SEEN');
+    }
+    function leaveRoom(){
+      if(vnRecording) discardVoiceNoteStudio();
+      curRoom = ''; cancelReply(); showScr('scrMainShell'); renderAllLists();
+    }
+    function openFriendProfile(){
+      if(curIsGrp) return;
+      let fp = profilesDB[curRoom] || {name:'@'+curRoom, bio:'WaveChat User', color:'#0F172A'};
+      document.getElementById('fpName').innerText = fp.name || ('@' + curRoom);
+      document.getElementById('fpHandle').innerText = '@' + curRoom;
+      document.getElementById('fpBio').innerText = fp.bio || 'WaveChat User';
+      applyAvatarStyle(document.getElementById('fpAv'), curRoom, fp);
+      document.getElementById('friendProfModal').style.display = 'flex';
+    }
+    function toggleInChatSearch(){
+      let b = document.getElementById('inChatSearchBar');
+      b.style.display = (b.style.display === 'block') ? 'none' : 'block';
+      if(b.style.display !== 'block'){ document.getElementById('inMsgFilter').value = ''; renderRoomMessages(); }
+    }
+    function confirmClearChat(){
+      document.getElementById('cfTitle').innerText = 'Clear Chat?';
+      document.getElementById('cfDesc').innerText = 'All messages in @' + curRoom + ' will be removed from your phone.';
+      document.getElementById('cfBtnYes').onclick = () => { sRem('wc3_msgs_' + myUser + '_' + curRoom); closeAllModals(); renderRoomMessages(); };
+      document.getElementById('confirmModal').style.display = 'flex';
+    }
+    function sendAckReceipt(targetUser, msgId, statusType){
+      if(client && client.connected) client.publish('wc3/ack/' + targetUser, JSON.stringify({from:myUser, msgId:msgId, status:statusType}), {qos: 1});
+    }
+    function updateMessageTickStatus(friendId, msgId, newStatus){
+      let storeKey = 'wc3_msgs_' + myUser + '_' + friendId;
+      let list = JSON.parse(sGet(storeKey, '[]'));
+      let updated = false;
+      list.forEach(m => { if(m.dir === 'OUT' && (m.id === msgId || msgId === 'ALL') && m.status !== 'SEEN'){ m.status = newStatus; updated = true; } });
+      if(updated){ sSet(storeKey, JSON.stringify(list)); if(curRoom === friendId) renderRoomMessages(); }
+    }
+
+    function renderRoomMessages(){
+      let storeKey = 'wc3_msgs_' + myUser + '_' + curRoom;
+      let list = JSON.parse(sGet(storeKey, '[]'));
+      let q = document.getElementById('inMsgFilter').value.toLowerCase();
+      let box = document.getElementById('msgStream');
+      if(list.length === 0){
+        box.innerHTML = '<div style="margin:auto;text-align:center;color:#64748B;padding:16px 20px;font-size:12px;">Tap Mic to record &amp; preview a Voice Note, or tap any message for options!</div>';
+        return;
+      }
+      let html = '';
+      list.forEach(m => {
+        if(q && (!m.text || !m.text.toLowerCase().includes(q))) return;
+        let isMe = (m.dir === 'OUT' && m.sender === myUser);
+        let fwdHtml = m.fwd ? '<div class="b-fwd-tag">↪️ Forwarded</div>' : '';
+        let qHtml = m.reply ? ('<div class="b-quote">↩ ' + m.reply + '</div>') : '';
+        let bHtml = m.text;
+
+        if(m.img){
+          bHtml = '<img src="' + m.img + '" class="chat-photo" onclick="event.stopPropagation();openLightbox(this.src)" />';
+        } else if(m.audio){
+          bHtml = '<div class="voice-note-btn" onclick="event.stopPropagation();playNativeAudioB64(\'' + m.audio + '\')">▶ ' + (m.text || 'Play Voice Note') + '</div>';
+        } else if(m.poll){
+          let totalV = m.poll.opts.reduce((s, o) => s + (o.votes || 0), 0);
+          let optsHtml = '';
+          m.poll.opts.forEach((o, idx) => {
+            let pct = totalV > 0 ? Math.round(((o.votes || 0) * 100) / totalV) : 0;
+            optsHtml += '<div class="poll-opt" onclick="event.stopPropagation();voteOnPoll(\'' + m.id + '\',' + idx + ')">' +
+              '<div class="poll-bar" style="width:' + pct + '%"></div>' +
+              '<div class="poll-Row"><span>' + o.txt + '</span><span>' + (o.votes || 0) + ' (' + pct + '%)</span></div></div>';
+          });
+          bHtml = '<div class="poll-card"><div class="poll-q">📊 ' + m.poll.q + '</div>' + optsHtml + '</div>';
+        } else if(m.loc){
+          bHtml = '<div class="loc-card">📍 Live Location<br><span style="font-size:11px;color:#E2E8F0;">Coords: ' + m.loc + '</span></div>';
+        } else if(m.sharedUser){
+          bHtml = '<div class="loc-card" style="background:rgba(2,132,199,0.2);border-color:#38BDF8;color:#FFF;" onclick="event.stopPropagation();ensureContact(\'' + m.sharedUser + '\',false);openRoom(\'' + m.sharedUser + '\',false)">👤 <b>@' + m.sharedUser + '</b><br><span style="font-size:11px;color:#38BDF8;">Tap to open chat</span></div>';
+        }
+
+        let editTag = m.edited ? ' <span style="font-size:9px;opacity:0.7;">(edited)</span>' : '';
+        let rHtml = m.react ? ('<div class="b-react">' + m.react + '</div>') : '';
+        let tHtml = isMe ? (m.status==='SEEN' ? '<span class="tick-seen">✓✓ Seen</span>' : (m.status==='DELIVERED' ? '<span>✓✓ Delivered</span>' : '<span>✓ Sent</span>')) : '';
+        let safeTxt = (m.audio ? 'Voice Note' : (m.img ? 'Photo' : m.text)).replace(/"/g,'').replace(/'/g,'');
+
+        html += '<div class="b-wrap ' + (isMe ? 'b-out' : 'b-in') + '" onclick="openMsgActions(\'' + m.id + '\', \'@' + m.sender + ': ' + safeTxt + '\', \'' + safeTxt + '\', ' + isMe + ')">' +
+          (!isMe ? ('<div class="b-sender">@' + m.sender + '</div>') : '') +
+          '<div class="bubble">' + fwdHtml + qHtml + bHtml + editTag + '</div>' + rHtml +
+          '<div class="b-meta"><span>' + m.time + '</span> ' + tHtml + '</div></div>';
+      });
+      box.innerHTML = html; box.scrollTop = box.scrollHeight;
+    }
+
+    function actReactMsg(emoji){ closeAllModals(); applyLocalReaction(curRoom, selectedMsgId, emoji); if(!curIsGrp) sendAckReceipt(curRoom, selectedMsgId, 'REACT:' + emoji); }
+    function applyLocalReaction(roomKey, msgId, emoji){
+      let storeKey = 'wc3_msgs_' + myUser + '_' + roomKey;
+      let list = JSON.parse(sGet(storeKey, '[]'));
+      list.forEach(m => { if(m.id === msgId) m.react = emoji; });
+      sSet(storeKey, JSON.stringify(list)); if(curRoom === roomKey) renderRoomMessages();
+    }
+    function actPinMsg(){ closeAllModals(); sSet('wc3_pin_' + myUser + '_' + curRoom, selectedMsgText); updateRoomHeaderProfile(); toast('Pinned!'); }
+    function unpinMessage(){ sRem('wc3_pin_' + myUser + '_' + curRoom); updateRoomHeaderProfile(); }
+    function actReplyMsg(){ closeAllModals(); document.getElementById('replyTxt').innerText = '↩ ' + replyQuote; document.getElementById('replyBar').style.display = 'flex'; document.getElementById('inMsg').focus(); }
+    function actCopyMsg(){ closeAllModals(); if(navigator.clipboard) navigator.clipboard.writeText(selectedMsgText); toast('Copied!'); }
+    function deleteLocalMessageById(roomKey, msgId){
+      let storeKey = 'wc3_msgs_' + myUser + '_' + roomKey;
+      let list = JSON.parse(sGet(storeKey, '[]')).filter(m => m.id !== msgId);
+      sSet(storeKey, JSON.stringify(list)); if(curRoom === roomKey) renderRoomMessages();
+    }
+    function cancelReply(){ replyQuote = ''; document.getElementById('replyBar').style.display = 'none'; }
+
+    function dispatchPacket(text, imgData, audioData, pollObj, locStr, sharedUserStr, isFwd){
+      let msgId = 'm_' + Date.now() + '_' + Math.floor(Math.random()*999);
+      let t = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+      let pkt = {
+        id:msgId, sender:myUser, room:curRoom, isGroup:curIsGrp, text:text,
+        img:imgData, audio:audioData, poll:pollObj, loc:locStr, sharedUser:sharedUserStr, fwd:isFwd,
+        reply:replyQuote, time:t
+      };
+      let storeKey = 'wc3_msgs_' + myUser + '_' + curRoom;
+      let list = JSON.parse(sGet(storeKey, '[]'));
+      list.push({
+        id:msgId, dir:'OUT', sender:myUser, text:text, img:imgData, audio:audioData,
+        poll:pollObj, loc:locStr, sharedUser:sharedUserStr, fwd:isFwd, edited:false,
+        reply:replyQuote, react:'', time:t, status:'SENT'
+      });
+      sSet(storeKey, JSON.stringify(list));
+      let prev = pollObj ? '📊 Poll' : (audioData ? '🎤 Voice Note' : (imgData ? '📷 Photo' : text));
+      sSet('wc3_lastmsg_' + myUser + '_' + curRoom, 'You: ' + prev);
+      sSet('wc3_lasttime_' + myUser + '_' + curRoom, t);
+      cancelReply(); renderRoomMessages();
+      if(client && client.connected){
+        if(curIsGrp) client.publish('wc3/group/' + curRoom, JSON.stringify(pkt), {qos: 1, retain: true});
+        else {
+          client.publish('wc3/inbox/' + curRoom, JSON.stringify(pkt), {qos: 1});
+          let cacheKey = 'wc3_outbox_cache_' + curRoom;
+          let q = JSON.parse(sGet(cacheKey, '[]')); q.push(pkt); if(q.length > 20) q.shift();
+          sSet(cacheKey, JSON.stringify(q)); client.publish('wc3/mailbox/' + curRoom, JSON.stringify(q), {qos: 1, retain: true});
+        }
+      }
+    }
+
+    function sendMsg(){
+      let inp = document.getElementById('inMsg'); let txt = inp.value.trim(); if(!txt) return;
+      inp.value = '';
+      onChatInputChanged();
+      document.getElementById('emoBar').style.display = 'none';
+      document.getElementById('attachSheet').style.display = 'none';
+      dispatchPacket(txt, null, null);
+    }
+    function sendTypingSignal(){
+      if(!curIsGrp && client && client.connected && (Date.now() - lastTypingSent > 1500)){
+        lastTypingSent = Date.now(); client.publish('wc3/typing/' + curRoom, JSON.stringify({from:myUser}));
+      }
+    }
+    function openGallery(){ document.getElementById('filePicker').click(); }
+    function onPhotoSelected(ev){
+      let file = ev.target.files[0]; if(!file) return;
+      let reader = new FileReader();
+      reader.onload = function(e){
+        let img = new Image();
+        img.onload = function(){
+          let canvas = document.createElement('canvas'); let max = 600, w = img.width, h = img.height;
+          if(w > h && w > max){ h *= max/w; w = max; } else if(h > max){ w *= max/h; h = max; }
+          canvas.width = w; canvas.height = h; canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          dispatchPacket('', canvas.toDataURL('image/jpeg', 0.72), null);
+        }; img.src = e.target.result;
+      }; reader.readAsDataURL(file); ev.target.value = '';
+    }
+    function openLightbox(src){ zoomed = false; let img = document.getElementById('lbImg'); img.src = src; img.style.transform = 'scale(1)'; document.getElementById('lightbox').style.display = 'flex'; }
+    function toggleZoom(e){ if(e.target.id !== 'lbImg') return; zoomed = !zoomed; e.target.style.transform = zoomed ? 'scale(2.2)' : 'scale(1)'; }
+    function toggleEmo(){ let b = document.getElementById('emoBar'); b.style.display = (b.style.display === 'flex') ? 'none' : 'flex'; }
+    function insEmo(e){ document.getElementById('inMsg').value += e; onChatInputChanged(); }
+
+    window.handleBackNavigation = function(){
+      if(document.getElementById('statusViewer').style.display === 'flex'){ closeStatusViewer(); return 'HANDLED'; }
+      let anyModalOpen = Array.from(document.querySelectorAll('.overlay')).some(o => o.style.display === 'flex');
+      if(anyModalOpen){ closeAllModals(); return 'HANDLED'; }
+      if(document.getElementById('cardOtpReset').style.display === 'block'){ openOtpResetBox(false); return 'HANDLED'; }
+      if(document.getElementById('scrConv').classList.contains('active')){ leaveRoom(); return 'HANDLED'; }
+      if(document.getElementById('scrMainShell').classList.contains('active') && currentPageIdx !== 0){ goToPage(0); return 'HANDLED'; }
+      return 'EXIT';
+    };
+
+    if(myUser) startSession(myUser);
+</script>
+</body>
+</html>
